@@ -67,12 +67,47 @@
   }
 
   @layer base {
+    :root {
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --surface-card: rgba(255, 255, 255, 0.94);
+      --border-card: rgba(16, 185, 129, 0.28);
+    }
+
+    .dark {
+      --text-primary: #fafafa;
+      --text-secondary: #d4d4d8;
+      --text-muted: #a1a1aa;
+      --surface-card: rgba(24, 24, 27, 0.85);
+      --border-card: rgba(39, 39, 42, 0.9);
+    }
+
     * {
       @apply border-border;
     }
     body {
       @apply bg-background text-foreground;
+      color: var(--text-primary);
     }
+  }
+
+  .theme-heading {
+    color: var(--text-primary);
+  }
+
+  .theme-body {
+    color: var(--text-secondary);
+  }
+
+  .theme-muted {
+    color: var(--text-muted);
+  }
+
+  .theme-card {
+    background-color: var(--surface-card);
+    border-color: var(--border-card);
+    color: var(--text-primary);
   }
 
   .font-pixel {

@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ExternalLink,
   Github,
-  BookOpen,
   Sparkles,
   ChevronLeft,
   ChevronRight,
@@ -20,14 +19,17 @@ import {
 import type { ContentItem } from "@/types/content";
 
 const ITEM_SPRITE_BY_SLUG: Record<string, { item: string; price: string; kind: string }> = {
-  duedilly: { item: "master-ball", price: "HACK", kind: "GOOGLE CLOUD • HACK2SKILL" },
-  "star-ai": { item: "star-piece", price: "HACK", kind: "HACX! MS • HTX • SUTD" },
-  buddybeasts: { item: "friend-ball", price: "HACK", kind: "WIT HACKATHON NTU" },
-  lecompliancer: { item: "scope-lens", price: "HACK", kind: "TIKTOK JAM 2025" },
+  duedilly: { item: "master-ball", price: "HACK", kind: "GOOGLE CLOUD • TOP 50" },
+  "star-ai": { item: "star-piece", price: "HACK", kind: "HACX! • 2ND PRIZE" },
+  buddybeasts: { item: "friend-ball", price: "HACK", kind: "WIT NTU • 1ST RUNNER UP" },
+  lecompliancer: { item: "scope-lens", price: "HACK", kind: "TIKTOK TECHJAM" },
   officedrama: { item: "tm-psychic", price: "HACK", kind: "GEMINI BUILDATHON" },
+  "bac-datathon": { item: "wise-glasses", price: "DATA", kind: "BAC DATATHON • TOP 5" },
+  codedance: { item: "exp-share", price: "BUILD", kind: "PYDUOLEARN • LEETCODE" },
+  makankakis: { item: "leftovers", price: "SCHOOL", kind: "NTU ASE SC3040" },
+  "mdp-robot-car": { item: "magnet", price: "SCHOOL", kind: "NTU MDP • ROBOTICS" },
   shopblock: { item: "amulet-coin", price: "SCHOOL", kind: "SCHOOL PROJECT" },
-  "sc2207-database": { item: "tm-normal", price: "SCHOOL", kind: "SC2207 DATABASE" },
-  codedance: { item: "exp-share", price: "SCHOOL", kind: "PYDUOLEARN • LEETCODE" },
+  "titanic-kaggle": { item: "quick-claw", price: "DATA", kind: "KAGGLE DATA SCIENCE" },
   "codebase-refactor-bot": { item: "up-grade", price: "AGENT", kind: "AI AGENT" },
   "content-sync-daemon": { item: "dubious-disc", price: "AGENT", kind: "AI AGENT" },
 };
@@ -45,46 +47,45 @@ function getShopMeta(item: ContentItem, idx: number) {
 
 interface PrimaryDestination {
   href: string;
-  external: boolean;
   label: string;
-  kind: "live" | "video" | "repo" | "spec";
+  kind: "live" | "video" | "repo";
 }
 
-function getPrimaryDestination(item: ContentItem): PrimaryDestination {
+function getPrimaryDestination(item: ContentItem): PrimaryDestination | null {
   if (item.primaryUrl) {
-    return { href: item.primaryUrl, external: true, label: "OPEN LINK", kind: "live" };
+    const isVideo =
+      item.primaryUrl === item.videoUrl ||
+      item.primaryUrl.includes("youtu.be") ||
+      item.primaryUrl.includes("youtube.com");
+    return {
+      href: item.primaryUrl,
+      label: isVideo ? "WATCH VIDEO" : "OPEN LIVE APP",
+      kind: isVideo ? "video" : "live",
+    };
   }
   if (item.liveUrl) {
-    return { href: item.liveUrl, external: true, label: "OPEN LIVE APP", kind: "live" };
+    return { href: item.liveUrl, label: "OPEN LIVE APP", kind: "live" };
   }
   if (item.videoUrl) {
-    return { href: item.videoUrl, external: true, label: "WATCH VIDEO", kind: "video" };
+    return { href: item.videoUrl, label: "WATCH VIDEO", kind: "video" };
   }
   if (item.githubUrl) {
-    return { href: item.githubUrl, external: true, label: "VIEW REPO", kind: "repo" };
+    return { href: item.githubUrl, label: "VIEW REPO", kind: "repo" };
   }
-  return {
-    href: `/${item.category}/${item.slug}`,
-    external: false,
-    label: "VIEW DETAILS",
-    kind: "spec",
-  };
+  return null;
 }
 
 export const ItemShopPage: React.FC = () => {
   const projects = getContentByCategory("ai-projects");
-  const agents = getContentByCategory("ai-agents");
-  const allItems = [...projects, ...agents];
+  const allItems = projects;
 
-  const [filter, setFilter] = useState<"all" | "hackathon" | "school" | "ai-agents">("all");
+  const [filter, setFilter] = useState<"all" | "hackathon" | "school">("all");
   const visibleItems =
     filter === "all"
       ? allItems
       : filter === "hackathon"
-      ? projects.filter((p) => p.tags.includes("Hackathon"))
-      : filter === "school"
-      ? projects.filter((p) => p.tags.includes("School"))
-      : agents;
+      ? projects.filter((p) => p.tags.includes("Hackathon") || p.tags.includes("Datathon"))
+      : projects.filter((p) => p.tags.includes("School") || p.tags.includes("Personal"));
 
   const [selectedId, setSelectedId] = useState<string>(allItems[0]?.id || "");
   const [imgFailed, setImgFailed] = useState(false);
@@ -160,33 +161,44 @@ export const ItemShopPage: React.FC = () => {
         return <Play className="h-3.5 w-3.5 fill-current" />;
       case "repo":
         return <Github className="h-3.5 w-3.5" />;
-      case "spec":
-        return <BookOpen className="h-3.5 w-3.5" />;
       default:
         return <ExternalLink className="h-3.5 w-3.5" />;
     }
   };
 
   const renderClickablePreview = () => {
-    if (!selectedItem || !selectedMeta || !primaryDest) return null;
+    if (!selectedItem || !selectedMeta) return null;
 
     const showImage = Boolean(selectedItem.coverImage) && !imgFailed;
+    const isClickable = Boolean(primaryDest);
 
     const previewInner = (
-      <div className="relative aspect-[16/10] sm:aspect-[16/8] w-full overflow-hidden rounded-xl border-2 border-zinc-700 group-hover:border-sky-400 bg-zinc-950 transition-all">
+      <div
+        className={`relative aspect-[16/10] sm:aspect-[16/8] w-full overflow-hidden rounded-xl border-2 border-zinc-700 bg-zinc-950 transition-all ${
+          isClickable ? "group-hover:border-sky-400" : ""
+        }`}
+      >
         {showImage ? (
           <>
             <img
               src={assetUrl(selectedItem.coverImage)}
               alt={selectedItem.title}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              className={`h-full w-full object-cover transition-transform duration-300 ${
+                isClickable ? "group-hover:scale-[1.02]" : ""
+              }`}
               onError={() => setImgFailed(true)}
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+            {isClickable && (
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+            )}
           </>
         ) : (
           <div className="relative h-full w-full flex flex-col items-center justify-center gap-3 p-5 text-center bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.18),_rgba(9,9,11,0.96)_70%)]">
-            <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl border-2 border-sky-400/50 bg-zinc-900/90 flex items-center justify-center shadow-lg shadow-sky-500/15 group-hover:scale-105 transition-transform">
+            <div
+              className={`h-16 w-16 sm:h-20 sm:w-20 rounded-2xl border-2 border-sky-400/50 bg-zinc-900/90 flex items-center justify-center shadow-lg shadow-sky-500/15 transition-transform ${
+                isClickable ? "group-hover:scale-105" : ""
+              }`}
+            >
               <img
                 src={getItemSprite(selectedMeta.item)}
                 alt={selectedItem.title}
@@ -204,11 +216,13 @@ export const ItemShopPage: React.FC = () => {
           </div>
         )}
 
-        {/* Tap/Click CTA Pill Overlay */}
-        <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-sky-300/60 bg-sky-500/90 group-hover:bg-sky-400 px-3 py-1.5 font-pixel text-[8px] sm:text-[9px] text-slate-950 shadow-lg transition-colors">
-          {renderPrimaryBadgeIcon(primaryDest.kind)}
-          <span>{primaryDest.label}</span>
-        </div>
+        {/* Tap/Click CTA Pill Overlay — only shown when a link exists */}
+        {primaryDest && (
+          <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-sky-300/60 bg-sky-500/90 group-hover:bg-sky-400 px-3 py-1.5 font-pixel text-[8px] sm:text-[9px] text-slate-950 shadow-lg transition-colors">
+            {renderPrimaryBadgeIcon(primaryDest.kind)}
+            <span>{primaryDest.label}</span>
+          </div>
+        )}
 
         {/* Counter badge top-left on mobile */}
         <div className="lg:hidden absolute top-3 left-3 rounded-md border border-zinc-700/80 bg-zinc-950/85 px-2.5 py-1 font-pixel text-[8px] text-sky-300 backdrop-blur-sm">
@@ -217,7 +231,7 @@ export const ItemShopPage: React.FC = () => {
       </div>
     );
 
-    if (primaryDest.external) {
+    if (primaryDest) {
       return (
         <a
           href={primaryDest.href}
@@ -231,15 +245,7 @@ export const ItemShopPage: React.FC = () => {
       );
     }
 
-    return (
-      <Link
-        to={primaryDest.href}
-        aria-label={`${primaryDest.label}: ${selectedItem.title}`}
-        className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-xl"
-      >
-        {previewInner}
-      </Link>
-    );
+    return <div className="block rounded-xl">{previewInner}</div>;
   };
 
   return (
@@ -300,35 +306,40 @@ export const ItemShopPage: React.FC = () => {
             key: "hackathon",
             label: "HACKATHONS",
             fullLabel: "HACKATHONS",
-            count: projects.filter((p) => p.tags.includes("Hackathon")).length,
+            count: projects.filter(
+              (p) => p.tags.includes("Hackathon") || p.tags.includes("Datathon")
+            ).length,
           },
           {
             key: "school",
             label: "SCHOOL",
-            fullLabel: "SCHOOL PROJECTS",
-            count: projects.filter((p) => p.tags.includes("School")).length,
+            fullLabel: "SCHOOL & PERSONAL",
+            count: projects.filter(
+              (p) => p.tags.includes("School") || p.tags.includes("Personal")
+            ).length,
           },
-          { key: "ai-agents", label: "AGENTS", fullLabel: "AI AGENTS", count: agents.length },
         ].map((tab) => (
           <button
             key={tab.key}
             onClick={() => {
-              const nextFilter = tab.key as "all" | "hackathon" | "school" | "ai-agents";
+              const nextFilter = tab.key as "all" | "hackathon" | "school";
               setFilter(nextFilter);
               const nextList =
                 nextFilter === "all"
                   ? allItems
                   : nextFilter === "hackathon"
-                  ? projects.filter((p) => p.tags.includes("Hackathon"))
-                  : nextFilter === "school"
-                  ? projects.filter((p) => p.tags.includes("School"))
-                  : agents;
+                  ? projects.filter(
+                      (p) => p.tags.includes("Hackathon") || p.tags.includes("Datathon")
+                    )
+                  : projects.filter(
+                      (p) => p.tags.includes("School") || p.tags.includes("Personal")
+                    );
               if (nextList[0]) setSelectedId(nextList[0].id);
             }}
             className={`shrink-0 rounded-xl border-2 px-3 sm:px-3.5 py-2 font-pixel text-[8px] sm:text-[10px] transition-all ${
               filter === tab.key
-                ? "border-sky-400 bg-sky-500/20 text-sky-300 shadow-lg shadow-sky-500/10"
-                : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                ? "border-sky-600 bg-sky-600 text-white shadow-md dark:border-sky-400 dark:bg-sky-500/20 dark:text-sky-300 dark:shadow-sky-500/10"
+                : "border-emerald-300 bg-white/95 text-slate-700 hover:border-sky-500 hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200"
             }`}
           >
             <span className="sm:hidden">
@@ -498,52 +509,46 @@ export const ItemShopPage: React.FC = () => {
               ))}
             </div>
 
-            {/* Shop Action Buttons */}
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2 border-t border-zinc-800">
-              {selectedItem.liveUrl && (
-                <a
-                  href={selectedItem.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-pixel text-[9px] sm:text-[10px] px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-lg shadow-sky-500/20 transition-colors"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  <span>USE / LAUNCH LIVE</span>
-                </a>
-              )}
+            {/* Shop Action Buttons — only rendered when the project has at least one link */}
+            {(selectedItem.liveUrl || selectedItem.videoUrl || selectedItem.githubUrl) && (
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2 border-t border-zinc-800">
+                {selectedItem.liveUrl && (
+                  <a
+                    href={selectedItem.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-pixel text-[9px] sm:text-[10px] px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-lg shadow-sky-500/20 transition-colors"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>USE / LAUNCH LIVE</span>
+                  </a>
+                )}
 
-              {selectedItem.videoUrl && (
-                <a
-                  href={selectedItem.videoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-mono text-xs px-3.5 sm:px-4 py-2.5 transition-colors"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                  <span>Watch Video</span>
-                </a>
-              )}
+                {selectedItem.videoUrl && (
+                  <a
+                    href={selectedItem.videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-mono text-xs px-3.5 sm:px-4 py-2.5 transition-colors"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>Watch Video</span>
+                  </a>
+                )}
 
-              {selectedItem.githubUrl && (
-                <a
-                  href={selectedItem.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-100 font-mono text-xs px-3.5 sm:px-4 py-2.5 transition-colors"
-                >
-                  <Github className="h-4 w-4" />
-                  <span>Source Code</span>
-                </a>
-              )}
-
-              <Link
-                to={`/${selectedItem.category}/${selectedItem.slug}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/60 hover:border-sky-400/50 text-sky-300 font-mono text-xs px-3.5 sm:px-4 py-2.5 transition-colors"
-              >
-                <BookOpen className="h-4 w-4" />
-                <span>Full Spec</span>
-              </Link>
-            </div>
+                {selectedItem.githubUrl && (
+                  <a
+                    href={selectedItem.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border-2 border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-100 font-mono text-xs px-3.5 sm:px-4 py-2.5 transition-colors"
+                  >
+                    <Github className="h-4 w-4" />
+                    <span>Source Code</span>
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>

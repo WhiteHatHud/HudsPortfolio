@@ -21,9 +21,9 @@ duedilly_google_builder_cup:
     Represented Singapore and placed Top 50 internationally at the Google Cloud Builder Cup with DueDilly.
     Built an AI-assisted global due diligence and sanctions-risk watchlist platform with interactive world risk mapping.
   links:
-    primary: "https://duedilly-uat-gqthvx5oha-as.a.run.app/"
-    live: "https://duedilly-uat-gqthvx5oha-as.a.run.app/"
-    video: ""
+    primary: "https://duedilly-uat-gqthvx5oha-as.a.run.app/portal/compliance"
+    live: "https://duedilly-uat-gqthvx5oha-as.a.run.app/portal/compliance"
+    video: "https://youtu.be/DqFB6EApUzc?si=encJQHkwJUiQComk"
     repo: "https://github.com/TanJunHern/SafeGlobe"
   tags: ["Hackathon", "Google Cloud", "Hack2Skill", "AI", "Finalist"]
 
@@ -163,9 +163,9 @@ mdp_robot_car:
     Engineered an autonomous obstacle-navigating robot car integrating YOLOv11 computer vision, pathfinding algorithms, and hardware.
     Paired with our custom Android controller app (Demure Dash) for real-time grid mapping and Bluetooth communication.
   links:
-    primary: ""
+    primary: "https://youtu.be/iosxGL6Rn2Q?si=7OpBIRs4TyKcMd5V"
     live: ""
-    video: ""
+    video: "https://youtu.be/iosxGL6Rn2Q?si=7OpBIRs4TyKcMd5V"
     repo: ""
   tags: ["School", "Computer Vision", "YOLOv11", "Android", "Robotics"]
 
@@ -180,9 +180,9 @@ shopblock_ecommerce:
     Developed a full-stack peer-to-peer rental and e-commerce platform with customizable user profiles and listing management.
     Supports interactive calendar booking, offer negotiation workflows, and integrated PayPal checkout.
   links:
-    primary: ""
+    primary: "https://youtu.be/3N9Mm8eZ2Po"
     live: ""
-    video: ""
+    video: "https://youtu.be/3N9Mm8eZ2Po"
     repo: "https://github.com/KuaLiMin/ShopBlock"
   tags: ["School", "E-Commerce", "Full-Stack", "PayPal"]
 
@@ -197,9 +197,9 @@ titanic_kaggle_ds:
     Conducted exploratory data analysis, feature importance evaluation, and predictive modeling on the Kaggle Titanic dataset.
     Visualized passenger relationships using network graph representations alongside statistical feature breakdowns.
   links:
-    primary: "https://www.kaggle.com/competitions/titanic"
+    primary: "https://youtu.be/AwR4kDS8xww"
     live: "https://www.kaggle.com/competitions/titanic"
-    video: ""
+    video: "https://youtu.be/AwR4kDS8xww"
     repo: ""
   tags: ["School", "Data Science", "Kaggle", "Python"]
 ```
@@ -288,9 +288,9 @@ philippines_pangasinan_ymca:
     Joined a Youth Expedition Project (YEP) overseas community service trip to Pangasinan, Philippines with YMCA.
     [Replace with 2nd line about the community project, teaching/building activities, and takeaways.]
   links:
-    primary: ""
+    primary: "https://youtu.be/IjssjDfWBa8"
     live: ""
-    video: ""
+    video: "https://youtu.be/IjssjDfWBa8"
     repo: ""
   tags: ["Volunteering", "YEP", "YMCA", "Philippines"]
 

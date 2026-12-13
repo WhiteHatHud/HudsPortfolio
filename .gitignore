@@ -35,3 +35,4 @@ core
 # Allow GitHub Actions workflows in .github/
 
 .vercel
+exports/

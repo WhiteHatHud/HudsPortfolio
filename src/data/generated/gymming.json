@@ -1,5 +1,21 @@
 [
   {
+    "id": "gym-marathon",
+    "slug": "singapore-marathon",
+    "category": "gymming",
+    "title": "Standard Chartered Singapore Marathon",
+    "summary": "Pushing endurance beyond the gym—running the Standard Chartered Singapore Marathon and building discipline outside of coding.",
+    "contentMarkdown": "# Standard Chartered Singapore Marathon\n\nPushing endurance beyond the gym—running the Standard Chartered Singapore Marathon and building discipline outside of coding.",
+    "coverImage": "/images/portfolio/Marathon.jpg",
+    "featured": true,
+    "date": "2025",
+    "tags": ["Fitness", "Running", "Marathon", "Singapore"],
+    "meta": {
+      "workoutSplit": "Endurance",
+      "level": "Race Day"
+    }
+  },
+  {
     "id": "gym-1",
     "slug": "push-pull-legs-split",
     "category": "gymming",

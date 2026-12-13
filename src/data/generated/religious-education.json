@@ -1,5 +1,38 @@
 [
   {
+    "id": "edu-diploma-quran-sunnah",
+    "slug": "diploma-quran-sunnah",
+    "category": "religious-education",
+    "title": "Diploma in Quran & Sunnah — Institut Pengajian Tinggi Al-Zuhri",
+    "summary": "Graduated with a Diploma in Quran & Sunnah from Institut Pengajian Tinggi Al-Zuhri, balancing Islamic studies alongside software engineering.",
+    "contentMarkdown": "# Diploma in Quran & Sunnah — Institut Pengajian Tinggi Al-Zuhri\n\nGraduated with a Diploma in Quran & Sunnah from Institut Pengajian Tinggi Al-Zuhri.",
+    "coverImage": "/images/portfolio/Diploma_in_Quran_Sunnah.jpg",
+    "featured": true,
+    "date": "2024",
+    "tags": ["Religious Education", "Al-Zuhri", "Quran & Sunnah"],
+    "meta": {
+      "topic": "Islamic Studies"
+    }
+  },
+  {
+    "id": "edu-yep-philippines",
+    "slug": "yep-pangasinan-philippines",
+    "category": "religious-education",
+    "title": "Youth Expedition Project (YEP) — Pangasinan, Philippines",
+    "summary": "Joined a Youth Expedition Project (YEP) overseas community service trip to Pangasinan, Philippines with YMCA.",
+    "contentMarkdown": "# Youth Expedition Project (YEP) — Pangasinan, Philippines\n\nJoined a Youth Expedition Project (YEP) overseas community service trip to Pangasinan, Philippines with YMCA.\n\n**Video Highlights:** https://youtu.be/IjssjDfWBa8",
+    "coverImage": "/images/portfolio/Phillipines_Pangasinan_YMCA.jpg",
+    "featured": true,
+    "date": "2024",
+    "tags": ["Volunteering", "YEP", "YMCA", "Philippines"],
+    "primaryUrl": "https://youtu.be/IjssjDfWBa8",
+    "videoUrl": "https://youtu.be/IjssjDfWBa8",
+    "meta": {
+      "topic": "Community Service",
+      "referenceUrl": "https://youtu.be/IjssjDfWBa8"
+    }
+  },
+  {
     "id": "edu-1",
     "slug": "intentions-in-craftsmanship",
     "category": "religious-education",

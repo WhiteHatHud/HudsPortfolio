@@ -12,7 +12,8 @@ import {
   CozyHomeHouseArt,
   StarterLabHouseArt,
 } from "./PixelHouses";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Sun, Moon } from "lucide-react";
+import { useTheme } from "@/lib/theme";
 
 const MAP_W = 960;
 const MAP_H = 520;
@@ -173,6 +174,7 @@ const PixelFlower: React.FC<{ color: string }> = ({ color }) => (
 
 export const PixelTown: React.FC = () => {
   const navigate = useNavigate();
+  const { isNight, toggleTheme } = useTheme();
 
   const [playerPos, setPlayerPos] = useState({ x: 466, y: 368 });
   const [followerPos, setFollowerPos] = useState({ x: 422, y: 382 });
@@ -389,8 +391,31 @@ export const PixelTown: React.FC = () => {
           </div>
         </div>
 
-        {/* 8-Bit Icon Partner Switcher */}
-        <div className="flex items-center gap-1.5">
+        {/* 8-Bit Icon Partner Switcher + Day/Night Pill */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={isNight ? "Switch town to Day" : "Switch town to Night"}
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 border-2 font-pixel text-[8px] transition-all mr-1 ${
+              isNight
+                ? "bg-[#1a2448] border-[#4f65a8] text-[#fde68a]"
+                : "bg-[#fef3c7] border-[#d97706] text-[#92400e]"
+            }`}
+            style={{ textShadow: "none" }}
+          >
+            {isNight ? (
+              <>
+                <Moon className="h-3 w-3" />
+                <span>NIGHT</span>
+              </>
+            ) : (
+              <>
+                <Sun className="h-3 w-3" />
+                <span>DAY</span>
+              </>
+            )}
+          </button>
           <span className="hidden sm:inline font-pixel text-[8px] text-[#485868] mr-1">
             PARTNER:
           </span>
@@ -636,6 +661,64 @@ export const PixelTown: React.FC = () => {
         >
           <PixelTrainer direction={direction} step={step} size={44} />
         </div>
+
+        {/* Day / Night Pokémon Overworld Atmosphere Overlay */}
+        {isNight ? (
+          <>
+            {/* Deep Hoenn twilight tint */}
+            <div className="absolute inset-0 z-30 pointer-events-none bg-[#0a143c]/45 mix-blend-multiply transition-opacity duration-500" />
+            <div
+              className="absolute inset-0 z-30 pointer-events-none transition-opacity duration-500"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 45%, rgba(15, 23, 66, 0.08) 35%, rgba(6, 10, 30, 0.52) 100%)",
+              }}
+            />
+            {/* Warm lantern glow outside each house doorway */}
+            {HOUSES.map((h) => (
+              <div
+                key={`glow-${h.id}`}
+                className="absolute z-30 pointer-events-none rounded-full"
+                style={{
+                  left: `${((h.doorX - 58) / MAP_W) * 100}%`,
+                  top: `${((h.doorY - 56) / MAP_H) * 100}%`,
+                  width: `${(116 / MAP_W) * 100}%`,
+                  height: `${(110 / MAP_H) * 100}%`,
+                  background:
+                    "radial-gradient(circle, rgba(254, 215, 102, 0.42) 0%, rgba(251, 191, 36, 0.14) 50%, transparent 72%)",
+                }}
+              />
+            ))}
+            {/* Twinkling fireflies */}
+            {[
+              { x: 12, y: 22, delay: "0s" },
+              { x: 34, y: 74, delay: "0.6s" },
+              { x: 52, y: 18, delay: "1.1s" },
+              { x: 66, y: 78, delay: "0.3s" },
+              { x: 86, y: 26, delay: "0.9s" },
+              { x: 24, y: 84, delay: "1.4s" },
+              { x: 78, y: 66, delay: "0.4s" },
+            ].map((ff, idx) => (
+              <span
+                key={`ff-${idx}`}
+                className="absolute z-30 pointer-events-none h-1.5 w-1.5 rounded-full bg-amber-300 shadow-[0_0_8px_2px_rgba(253,224,71,0.85)] animate-pulse"
+                style={{
+                  left: `${ff.x}%`,
+                  top: `${ff.y}%`,
+                  animationDelay: ff.delay,
+                }}
+              />
+            ))}
+          </>
+        ) : (
+          <div
+            className="absolute inset-0 z-30 pointer-events-none transition-opacity duration-500"
+            style={{
+              background:
+                "radial-gradient(circle at 88% 8%, rgba(255, 248, 200, 0.28) 0%, transparent 45%)",
+            }}
+          />
+        )}
 
         {/* Classic GBA Black Door Transition */}
         {enteringHouse && (

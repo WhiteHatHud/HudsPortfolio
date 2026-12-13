@@ -108,8 +108,8 @@ export const HobbiesHousePage: React.FC = () => {
               onClick={() => setActiveRoom(room.id)}
               className={`flex items-center justify-between gap-3 rounded-2xl border-2 p-3.5 text-left transition-all ${
                 isActive
-                  ? "border-amber-400 bg-amber-500/15 text-white shadow-lg"
-                  : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                  ? "border-amber-600 bg-amber-100 text-amber-950 shadow-md dark:border-amber-400 dark:bg-amber-500/15 dark:text-white dark:shadow-lg"
+                  : "border-emerald-300 bg-white/95 text-slate-700 hover:border-amber-500 hover:text-slate-950 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200"
               }`}
             >
               <div className="flex items-center gap-3">
@@ -119,7 +119,7 @@ export const HobbiesHousePage: React.FC = () => {
                   className="h-8 w-8 pixelated shrink-0"
                 />
                 <div>
-                  <p className="font-pixel text-[9px] text-amber-300">
+                  <p className="font-pixel text-[9px] text-amber-800 dark:text-amber-300">
                     {room.roomName}
                   </p>
                   <p className="font-mono text-xs font-semibold flex items-center gap-1.5 mt-0.5">
@@ -128,7 +128,7 @@ export const HobbiesHousePage: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <span className="rounded-lg bg-zinc-950/80 border border-zinc-700 px-2 py-0.5 font-mono text-xs text-zinc-300">
+              <span className="rounded-lg bg-white border border-emerald-300 px-2 py-0.5 font-mono text-xs text-slate-800 dark:bg-zinc-950/80 dark:border-zinc-700 dark:text-zinc-300">
                 {count}
               </span>
             </button>
