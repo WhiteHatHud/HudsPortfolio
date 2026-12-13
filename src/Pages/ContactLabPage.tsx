@@ -38,8 +38,8 @@ const STARTERS: StarterOption[] = [
   {
     id: "github",
     ballLabel: "POKÉ BALL #1",
-    pokemonId: 4, // Charmander
-    pokemonName: "Charmander",
+    pokemonId: 255, // Torchic
+    pokemonName: "Torchic",
     typeBadge: "FIRE • CODE",
     themeColor: "from-orange-500/20 to-red-950/60 border-orange-400/70",
     ringColor: "ring-orange-400",
@@ -54,11 +54,11 @@ const STARTERS: StarterOption[] = [
   {
     id: "linkedin",
     ballLabel: "POKÉ BALL #2",
-    pokemonId: 7, // Squirtle
-    pokemonName: "Squirtle",
-    typeBadge: "WATER • NETWORK",
-    themeColor: "from-sky-500/20 to-blue-950/60 border-sky-400/70",
-    ringColor: "ring-sky-400",
+    pokemonId: 252, // Treecko
+    pokemonName: "Treecko",
+    typeBadge: "GRASS • NETWORK",
+    themeColor: "from-emerald-500/20 to-green-950/60 border-emerald-400/70",
+    ringColor: "ring-emerald-400",
     title: "LinkedIn — Professional Profile",
     handle: "Hudzaifah Bin M. Taufiq",
     description:
@@ -70,11 +70,11 @@ const STARTERS: StarterOption[] = [
   {
     id: "email",
     ballLabel: "POKÉ BALL #3",
-    pokemonId: 1, // Bulbasaur
-    pokemonName: "Bulbasaur",
-    typeBadge: "GRASS • DIRECT MAIL",
-    themeColor: "from-emerald-500/20 to-green-950/60 border-emerald-400/70",
-    ringColor: "ring-emerald-400",
+    pokemonId: 258, // Mudkip
+    pokemonName: "Mudkip",
+    typeBadge: "WATER • DIRECT MAIL",
+    themeColor: "from-sky-500/20 to-blue-950/60 border-sky-400/70",
+    ringColor: "ring-sky-400",
     title: "Direct Email — Fast Response",
     handle: "hudzaifah_taufiq@outlook.com",
     description:
