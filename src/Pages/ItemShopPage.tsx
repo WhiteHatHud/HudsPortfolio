@@ -1,6 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ExternalLink, Github, BookOpen, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  ExternalLink,
+  Github,
+  BookOpen,
+  Sparkles,
+  ChevronLeft,
+  ChevronRight,
+  Play,
+} from "lucide-react";
 import { getContentByCategory } from "@/lib/content";
 import {
   assetUrl,
@@ -34,6 +43,34 @@ function getShopMeta(item: ContentItem, idx: number) {
   };
 }
 
+interface PrimaryDestination {
+  href: string;
+  external: boolean;
+  label: string;
+  kind: "live" | "video" | "repo" | "spec";
+}
+
+function getPrimaryDestination(item: ContentItem): PrimaryDestination {
+  if (item.primaryUrl) {
+    return { href: item.primaryUrl, external: true, label: "OPEN LINK", kind: "live" };
+  }
+  if (item.liveUrl) {
+    return { href: item.liveUrl, external: true, label: "OPEN LIVE APP", kind: "live" };
+  }
+  if (item.videoUrl) {
+    return { href: item.videoUrl, external: true, label: "WATCH VIDEO", kind: "video" };
+  }
+  if (item.githubUrl) {
+    return { href: item.githubUrl, external: true, label: "VIEW REPO", kind: "repo" };
+  }
+  return {
+    href: `/${item.category}/${item.slug}`,
+    external: false,
+    label: "VIEW DETAILS",
+    kind: "spec",
+  };
+}
+
 export const ItemShopPage: React.FC = () => {
   const projects = getContentByCategory("ai-projects");
   const agents = getContentByCategory("ai-agents");
@@ -50,20 +87,168 @@ export const ItemShopPage: React.FC = () => {
       : agents;
 
   const [selectedId, setSelectedId] = useState<string>(allItems[0]?.id || "");
-  const selectedItem =
-    visibleItems.find((i) => i.id === selectedId) || visibleItems[0];
+  const [imgFailed, setImgFailed] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+
+  const rawIndex = visibleItems.findIndex((i) => i.id === selectedId);
+  const selectedIndex = rawIndex >= 0 ? rawIndex : 0;
+  const selectedItem = visibleItems[selectedIndex];
 
   const selectedMeta = selectedItem
     ? getShopMeta(selectedItem, allItems.indexOf(selectedItem))
     : null;
 
+  const primaryDest = selectedItem ? getPrimaryDestination(selectedItem) : null;
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [selectedItem?.id]);
+
+  const handlePrev = () => {
+    if (visibleItems.length <= 1) return;
+    const prevIdx = (selectedIndex - 1 + visibleItems.length) % visibleItems.length;
+    setSelectedId(visibleItems[prevIdx].id);
+  };
+
+  const handleNext = () => {
+    if (visibleItems.length <= 1) return;
+    const nextIdx = (selectedIndex + 1) % visibleItems.length;
+    setSelectedId(visibleItems[nextIdx].id);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handlePrev();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleNext();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) > 45) {
+      if (delta < 0) handleNext();
+      else handlePrev();
+    }
+  };
+
+  const renderPrimaryBadgeIcon = (kind: PrimaryDestination["kind"]) => {
+    switch (kind) {
+      case "video":
+        return <Play className="h-3.5 w-3.5 fill-current" />;
+      case "repo":
+        return <Github className="h-3.5 w-3.5" />;
+      case "spec":
+        return <BookOpen className="h-3.5 w-3.5" />;
+      default:
+        return <ExternalLink className="h-3.5 w-3.5" />;
+    }
+  };
+
+  const renderClickablePreview = () => {
+    if (!selectedItem || !selectedMeta || !primaryDest) return null;
+
+    const showImage = Boolean(selectedItem.coverImage) && !imgFailed;
+
+    const previewInner = (
+      <div className="relative aspect-[16/10] sm:aspect-[16/8] w-full overflow-hidden rounded-xl border-2 border-zinc-700 group-hover:border-sky-400 bg-zinc-950 transition-all">
+        {showImage ? (
+          <>
+            <img
+              src={assetUrl(selectedItem.coverImage)}
+              alt={selectedItem.title}
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              onError={() => setImgFailed(true)}
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+          </>
+        ) : (
+          <div className="relative h-full w-full flex flex-col items-center justify-center gap-3 p-5 text-center bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.18),_rgba(9,9,11,0.96)_70%)]">
+            <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl border-2 border-sky-400/50 bg-zinc-900/90 flex items-center justify-center shadow-lg shadow-sky-500/15 group-hover:scale-105 transition-transform">
+              <img
+                src={getItemSprite(selectedMeta.item)}
+                alt={selectedItem.title}
+                className="h-12 w-12 sm:h-14 sm:w-14 pixelated"
+              />
+            </div>
+            <div className="space-y-1 max-w-md">
+              <p className="font-pixel text-[8px] sm:text-[9px] text-sky-400">
+                {selectedMeta.kind}
+              </p>
+              <p className="font-mono text-base sm:text-lg font-bold text-white line-clamp-1">
+                {selectedItem.title}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Tap/Click CTA Pill Overlay */}
+        <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-sky-300/60 bg-sky-500/90 group-hover:bg-sky-400 px-3 py-1.5 font-pixel text-[8px] sm:text-[9px] text-slate-950 shadow-lg transition-colors">
+          {renderPrimaryBadgeIcon(primaryDest.kind)}
+          <span>{primaryDest.label}</span>
+        </div>
+
+        {/* Counter badge top-left on mobile */}
+        <div className="lg:hidden absolute top-3 left-3 rounded-md border border-zinc-700/80 bg-zinc-950/85 px-2.5 py-1 font-pixel text-[8px] text-sky-300 backdrop-blur-sm">
+          {selectedIndex + 1} / {visibleItems.length}
+        </div>
+      </div>
+    );
+
+    if (primaryDest.external) {
+      return (
+        <a
+          href={primaryDest.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${primaryDest.label}: ${selectedItem.title}`}
+          className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-xl"
+        >
+          {previewInner}
+        </a>
+      );
+    }
+
+    return (
+      <Link
+        to={primaryDest.href}
+        aria-label={`${primaryDest.label}: ${selectedItem.title}`}
+        className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-xl"
+      >
+        {previewInner}
+      </Link>
+    );
+  };
+
   return (
-    <div className="container mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-10 space-y-6">
+    <div className="container mx-auto max-w-6xl px-3.5 sm:px-6 pt-4 sm:pt-10 pb-28 lg:pb-10 space-y-4 sm:space-y-6">
       {/* GBA Poké Mart Shopkeeper Dialogue Header */}
-      <div className="gba-dialogue-box rounded-xl p-5 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="h-16 w-16 rounded-lg border-2 border-[#3878a8] bg-[#d8f0ff] flex items-center justify-center shrink-0 overflow-hidden">
+      <div className="gba-dialogue-box rounded-xl p-3.5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-lg border-2 border-[#3878a8] bg-[#d8f0ff] flex items-center justify-center shrink-0 overflow-hidden">
               <img
                 src={getTrainerSprite("clerk")}
                 onError={(e) => {
@@ -71,30 +256,33 @@ export const ItemShopPage: React.FC = () => {
                     getPokemonStaticSprite(479);
                 }}
                 alt="Poké Mart Clerk"
-                className="h-16 w-16 pixelated object-contain"
+                className="h-12 w-12 sm:h-16 sm:w-16 pixelated object-contain"
               />
             </div>
-            <div>
-              <div className="inline-flex items-center gap-2 rounded bg-[#2878b8] px-2 py-0.5 font-pixel text-[8px] text-white mb-1.5" style={{ textShadow: "none" }}>
+            <div className="min-w-0">
+              <div
+                className="inline-flex items-center gap-2 rounded bg-[#2878b8] px-2 py-0.5 font-pixel text-[7px] sm:text-[8px] text-white mb-1"
+                style={{ textShadow: "none" }}
+              >
                 POKé MART • HOUSE 01
               </div>
-              <h1 className="font-pixel text-sm sm:text-base text-[#203040]">
-                HACKATHON & PROJECTS SHOP
+              <h1 className="font-pixel text-xs sm:text-base text-[#203040] leading-snug">
+                HACKATHON & PROJECTS
               </h1>
-              <p className="font-pixel text-[9px] sm:text-[10px] leading-5 text-[#404850] mt-1.5">
-                "Welcome! How may I serve you? Browse HUD's Hackathon & School builds!"
+              <p className="hidden sm:block font-pixel text-[9px] sm:text-[10px] leading-5 text-[#404850] mt-1.5">
+                "Welcome! Tap any project preview to open its live app, video, or repo!"
                 <span className="inline-block ml-1.5 text-[#e04038] animate-bounce">▼</span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-center">
-            <div className="rounded-lg border-2 border-[#485868] bg-white px-3 py-1.5 font-pixel text-[9px] text-[#303030]">
-              STOCK: {allItems.length}
+          <div className="flex items-center gap-2 self-end sm:self-center">
+            <div className="rounded-lg border-2 border-[#485868] bg-white px-2.5 sm:px-3 py-1 sm:py-1.5 font-pixel text-[8px] sm:text-[9px] text-[#303030]">
+              STOCK: {visibleItems.length}
             </div>
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#304858] bg-[#308860] hover:bg-[#38a070] px-3.5 py-2 font-pixel text-[9px] text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#304858] bg-[#308860] hover:bg-[#38a070] px-3 sm:px-3.5 py-1.5 sm:py-2 font-pixel text-[8px] sm:text-[9px] text-white transition-colors"
               style={{ textShadow: "none" }}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -104,21 +292,23 @@ export const ItemShopPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Category Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Category Filter Tabs (horizontally scrollable on mobile for compact height) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
         {[
-          { key: "all", label: "ALL ITEMS", count: allItems.length },
+          { key: "all", label: "ALL", fullLabel: "ALL ITEMS", count: allItems.length },
           {
             key: "hackathon",
             label: "HACKATHONS",
+            fullLabel: "HACKATHONS",
             count: projects.filter((p) => p.tags.includes("Hackathon")).length,
           },
           {
             key: "school",
-            label: "SCHOOL PROJECTS",
+            label: "SCHOOL",
+            fullLabel: "SCHOOL PROJECTS",
             count: projects.filter((p) => p.tags.includes("School")).length,
           },
-          { key: "ai-agents", label: "AI AGENTS", count: agents.length },
+          { key: "ai-agents", label: "AGENTS", fullLabel: "AI AGENTS", count: agents.length },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -135,21 +325,26 @@ export const ItemShopPage: React.FC = () => {
                   : agents;
               if (nextList[0]) setSelectedId(nextList[0].id);
             }}
-            className={`rounded-xl border-2 px-3.5 py-2 font-pixel text-[9px] sm:text-[10px] transition-all ${
+            className={`shrink-0 rounded-xl border-2 px-3 sm:px-3.5 py-2 font-pixel text-[8px] sm:text-[10px] transition-all ${
               filter === tab.key
                 ? "border-sky-400 bg-sky-500/20 text-sky-300 shadow-lg shadow-sky-500/10"
                 : "border-zinc-800 bg-zinc-900/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
             }`}
           >
-            {tab.label} ({tab.count})
+            <span className="sm:hidden">
+              {tab.label} ({tab.count})
+            </span>
+            <span className="hidden sm:inline">
+              {tab.fullLabel} ({tab.count})
+            </span>
           </button>
         ))}
       </div>
 
-      {/* Split RPG Shop Menu */}
+      {/* Main Content: Desktop Split Shop / Mobile Instant Preview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Item Shelf List */}
-        <div className="lg:col-span-5 rpg-box rounded-2xl p-3 sm:p-4 space-y-2">
+        {/* Desktop Left: Item Shelf List (hidden on mobile where the bottom slider takes over) */}
+        <div className="hidden lg:block lg:col-span-5 rpg-box rounded-2xl p-4 space-y-2">
           <div className="flex items-center justify-between px-2 pb-2 border-b border-zinc-800 font-pixel text-[9px] text-sky-400">
             <span>SELECT AN ITEM</span>
             <span>TYPE</span>
@@ -200,47 +395,66 @@ export const ItemShopPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Right: Item Inspector Box */}
+        {/* Project Inspector / Active Showcase Card */}
         {selectedItem && selectedMeta && (
-          <div className="lg:col-span-7 rpg-box rounded-2xl p-5 sm:p-6 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-zinc-800 pb-4">
-              <div className="flex items-center gap-4">
-                <div className="h-16 w-16 rounded-2xl border-2 border-sky-500/40 bg-zinc-900 flex items-center justify-center shrink-0">
+          <div
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="lg:col-span-7 rpg-box rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5"
+          >
+            {/* Header Row */}
+            <div className="flex items-start justify-between gap-3 border-b border-zinc-800 pb-3.5 sm:pb-4">
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-xl sm:rounded-2xl border-2 border-sky-500/40 bg-zinc-900 flex items-center justify-center shrink-0">
                   <img
                     src={getItemSprite(selectedMeta.item)}
                     alt={selectedItem.title}
-                    className="h-12 w-12 pixelated"
+                    className="h-9 w-9 sm:h-12 sm:w-12 pixelated"
                   />
                 </div>
-                <div>
-                  <span className="font-pixel text-[9px] text-sky-400">
+                <div className="min-w-0">
+                  <span className="font-pixel text-[8px] sm:text-[9px] text-sky-400 block truncate">
                     {selectedMeta.kind} • {selectedItem.date}
                   </span>
-                  <h2 className="font-mono text-2xl font-bold text-white mt-0.5">
+                  <h2 className="font-mono text-lg sm:text-2xl font-bold text-white mt-0.5 leading-tight">
                     {selectedItem.title}
                   </h2>
                 </div>
               </div>
-              {selectedItem.featured && (
-                <span className="inline-flex items-center gap-1 self-start rounded-full border border-amber-400/40 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] text-amber-300">
-                  <Sparkles className="h-3 w-3" />
-                  Featured
-                </span>
-              )}
+
+              <div className="flex items-center gap-2 shrink-0">
+                {selectedItem.featured && (
+                  <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] text-amber-300">
+                    <Sparkles className="h-3 w-3" />
+                    Featured
+                  </span>
+                )}
+                {/* Desktop quick prev/next buttons */}
+                {visibleItems.length > 1 && (
+                  <div className="hidden lg:flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={handlePrev}
+                      aria-label="Previous project"
+                      className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 hover:border-sky-400 hover:text-sky-300 text-zinc-300 flex items-center justify-center transition-colors"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNext}
+                      aria-label="Next project"
+                      className="h-9 w-9 rounded-lg border border-zinc-700 bg-zinc-900 hover:border-sky-400 hover:text-sky-300 text-zinc-300 flex items-center justify-center transition-colors"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
-            {selectedItem.coverImage && (
-              <div className="aspect-[16/8] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-                <img
-                  src={assetUrl(selectedItem.coverImage)}
-                  alt={selectedItem.title}
-                  className="h-full w-full object-cover"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLElement).style.display = "none";
-                  }}
-                />
-              </div>
-            )}
+            {/* Clickable App / Project Visual Preview */}
+            {renderClickablePreview()}
 
             <p className="text-sm sm:text-base text-zinc-200 leading-relaxed">
               {selectedItem.summary}
@@ -273,7 +487,7 @@ export const ItemShopPage: React.FC = () => {
             )}
 
             {/* Tech Tags */}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {selectedItem.tags.map((tag) => (
                 <span
                   key={tag}
@@ -285,16 +499,28 @@ export const ItemShopPage: React.FC = () => {
             </div>
 
             {/* Shop Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-zinc-800">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2 border-t border-zinc-800">
               {selectedItem.liveUrl && (
                 <a
                   href={selectedItem.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-pixel text-[10px] px-4 py-3 shadow-lg shadow-sky-500/20 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-pixel text-[9px] sm:text-[10px] px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-lg shadow-sky-500/20 transition-colors"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span>USE / LAUNCH LIVE</span>
+                </a>
+              )}
+
+              {selectedItem.videoUrl && (
+                <a
+                  href={selectedItem.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-mono text-xs px-3.5 sm:px-4 py-2.5 transition-colors"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  <span>Watch Video</span>
                 </a>
               )}
 
@@ -303,7 +529,7 @@ export const ItemShopPage: React.FC = () => {
                   href={selectedItem.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border-2 border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-100 font-mono text-xs px-4 py-2.5 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-xl border-2 border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-100 font-mono text-xs px-3.5 sm:px-4 py-2.5 transition-colors"
                 >
                   <Github className="h-4 w-4" />
                   <span>Source Code</span>
@@ -312,7 +538,7 @@ export const ItemShopPage: React.FC = () => {
 
               <Link
                 to={`/${selectedItem.category}/${selectedItem.slug}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/60 hover:border-sky-400/50 text-sky-300 font-mono text-xs px-4 py-2.5 transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900/60 hover:border-sky-400/50 text-sky-300 font-mono text-xs px-3.5 sm:px-4 py-2.5 transition-colors"
               >
                 <BookOpen className="h-4 w-4" />
                 <span>Full Spec</span>
@@ -321,6 +547,70 @@ export const ItemShopPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Mobile Bottom Project Slider Bar */}
+      {selectedItem && selectedMeta && visibleItems.length > 0 && (
+        <div
+          className="fixed bottom-3 inset-x-3 z-40 lg:hidden"
+          role="region"
+          aria-label="Project slider"
+        >
+          <div className="rpg-box rounded-2xl p-2 flex items-center justify-between gap-2 border-sky-400/80 shadow-[0_12px_36px_rgba(0,0,0,0.85)]">
+            <button
+              type="button"
+              onClick={handlePrev}
+              disabled={visibleItems.length <= 1}
+              aria-label="Previous project"
+              className="h-12 w-12 shrink-0 rounded-xl border-2 border-sky-400/60 bg-sky-500/15 active:bg-sky-500/35 text-sky-300 flex items-center justify-center transition-colors disabled:opacity-40"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+
+            <div className="min-w-0 flex-1 flex flex-col items-center justify-center text-center px-1">
+              <div className="flex items-center justify-center gap-1.5 max-w-full">
+                <img
+                  src={getItemSprite(selectedMeta.item)}
+                  alt=""
+                  className="h-5 w-5 pixelated shrink-0"
+                />
+                <span className="font-mono text-sm font-bold text-white truncate">
+                  {selectedItem.title}
+                </span>
+              </div>
+              <div className="mt-1 flex items-center justify-center gap-1.5">
+                <span className="font-pixel text-[7px] text-sky-400">
+                  {selectedIndex + 1}/{visibleItems.length}
+                </span>
+                <div className="flex items-center gap-1">
+                  {visibleItems.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setSelectedId(item.id)}
+                      aria-label={`Jump to ${item.title}`}
+                      className={`h-1.5 rounded-full transition-all ${
+                        idx === selectedIndex
+                          ? "w-4 bg-sky-400"
+                          : "w-1.5 bg-zinc-600"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleNext}
+              disabled={visibleItems.length <= 1}
+              aria-label="Next project"
+              className="h-12 w-12 shrink-0 rounded-xl border-2 border-sky-400/60 bg-sky-500/15 active:bg-sky-500/35 text-sky-300 flex items-center justify-center transition-colors disabled:opacity-40"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -3,7 +3,8 @@
 A playable **Game Boy Advance (Pokémon Emerald — Littleroot Town)** inspired personal portfolio for **Hudzaifah Bin M. Taufiq (`@wfhubby`)**.
 
 ## Live Site
-- GitHub Pages: `https://whitehathud.github.io/HudsPortfolio/` *(automatically redirects from `/NewBlogSite/` once renamed on GitHub)*
+- Custom Domain: `https://wfhubby.com`
+- GitHub Pages: `https://whitehathud.github.io/HudsPortfolio/`
 
 ## Explore Littleroot Town
 - **Controls**: Move with **Arrow Keys / WASD** (or on-screen GBA D-Pad), or **click any of the 3 houses** directly.

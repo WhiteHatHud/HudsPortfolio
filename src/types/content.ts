@@ -31,6 +31,8 @@ export interface ContentItem {
   // Tech / AI specific
   githubUrl?: string;
   liveUrl?: string;
+  videoUrl?: string;
+  primaryUrl?: string;
   agentCapabilities?: string[];
   architecture?: string;
   // Domain metadata

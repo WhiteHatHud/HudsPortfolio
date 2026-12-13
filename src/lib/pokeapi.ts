@@ -44,7 +44,7 @@ export function getItemSprite(itemSlug: string): string {
 
 /**
  * Resolves a public/ asset path safely under both root (/) and
- * GitHub Pages subpath (/NewBlogSite/) deployments.
+ * GitHub Pages subpath (/HudsPortfolio/) deployments.
  */
 export function assetUrl(path?: string): string {
   if (!path) return "";

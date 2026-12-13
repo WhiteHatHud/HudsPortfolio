@@ -27,6 +27,7 @@ Name each screenshot **exactly** as listed below (PNG recommended, 16:9 or 16:8 
 | 8 | Codedance | `codedance.png` | `public/images/projects/codedance.png` |
 
 > Tip: Once you drop those files into `public/images/projects/` with those exact names, the website is **already wired** to display them automatically!
+> Clicking a project preview opens its **Live Demo URL**, **Video URL**, or **GitHub** repo (in that priority order, or any custom `primaryUrl` you set in `src/data/generated/ai-projects.json`).
 
 ---
 
