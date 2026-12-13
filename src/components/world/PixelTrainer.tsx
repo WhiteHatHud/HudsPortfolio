@@ -1,55 +1,68 @@
 import React from "react";
-import { getTrainerSprite } from "@/lib/pokeapi";
+import { assetUrl } from "@/lib/pokeapi";
 
 export type Direction = "down" | "up" | "left" | "right";
 
 interface PixelTrainerProps {
   direction: Direction;
-  step: number; // 0 = idle, 1 = left stride, 2 = right stride
+  step: number; // 0 = idle, 1 = walk frame 1, 2 = walk frame 2
   size?: number;
 }
 
 /**
- * Playable Ash Trainer using the authentic Gen-5 style Pokémon Showdown sprite
- * (https://play.pokemonshowdown.com/sprites/trainers/ash.png) with directional
- * flip, grounded shadow, and crisp walk-cycle bob/tilt to match PokeAPI Pokémon.
+ * Authentic Game Boy Advance Pokémon Emerald overworld trainer sprite sheet
+ * (144x32 = 9 frames of 16x32: down/up/left idle + 2 walk frames each; right mirrors left).
  */
 export const PixelTrainer: React.FC<PixelTrainerProps> = ({
   direction,
   step,
-  size = 56,
+  size = 44,
 }) => {
-  const isFacingLeft = direction === "left";
-  const bobY = step === 0 ? 0 : step === 1 ? -3 : -1;
-  const tiltDeg = step === 0 ? 0 : step === 1 ? -4 : 4;
+  // Frame index mapping from pret/pokeemerald brendan/walking.png
+  let frameIndex = 0;
+  let flipX = false;
+
+  if (direction === "down") {
+    frameIndex = step === 0 ? 0 : step === 1 ? 3 : 4;
+  } else if (direction === "up") {
+    frameIndex = step === 0 ? 1 : step === 1 ? 5 : 6;
+  } else if (direction === "left") {
+    frameIndex = step === 0 ? 2 : step === 1 ? 7 : 8;
+  } else if (direction === "right") {
+    frameIndex = step === 0 ? 2 : step === 1 ? 7 : 8;
+    flipX = true;
+  }
+
+  // Aspect ratio of each frame is 16x32 (1:2)
+  const spriteHeight = size;
+  const spriteWidth = Math.round(size / 2);
 
   return (
     <div
       className="relative flex items-end justify-center select-none pointer-events-none"
-      style={{ width: size, height: size }}
-      aria-label="Ash Trainer"
+      style={{ width: spriteWidth + 8, height: spriteHeight }}
+      aria-label="Pokémon Emerald Overworld Trainer"
     >
-      {/* Grounded pixel shadow */}
+      {/* Classic GBA oval shadow under feet */}
       <div
-        className="absolute bottom-0.5 rounded-full bg-black/40"
+        className="absolute bottom-0.5 rounded-full bg-black/35"
         style={{
-          width: size * 0.58,
-          height: size * 0.16,
-          transform: step === 0 ? "scale(1)" : "scale(0.9)",
+          width: spriteWidth * 0.85,
+          height: 5,
         }}
       />
 
-      {/* Ash Trainer Sprite */}
-      <img
-        src={getTrainerSprite("ash")}
-        alt="Ash"
-        draggable={false}
-        className="w-full h-full object-contain pixelated drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)]"
+      {/* Sliced 16x32 GBA Emerald frame */}
+      <div
+        className="pixelated"
         style={{
-          transform: `translateY(${bobY}px) scaleX(${
-            isFacingLeft ? -1 : 1
-          }) rotate(${tiltDeg}deg)`,
-          transition: "transform 70ms steps(2, end)",
+          width: spriteWidth,
+          height: spriteHeight,
+          backgroundImage: `url(${assetUrl("/images/sprites/emerald-trainer.png")})`,
+          backgroundRepeat: "no-repeat",
+          backgroundSize: `${spriteWidth * 9}px ${spriteHeight}px`,
+          backgroundPosition: `-${frameIndex * spriteWidth}px 0px`,
+          transform: flipX ? "scaleX(-1)" : undefined,
         }}
       />
     </div>

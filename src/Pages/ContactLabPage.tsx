@@ -14,7 +14,7 @@ import {
   assetUrl,
   getItemSprite,
   getTrainerSprite,
-  getPokemonAnimatedSprite,
+  getEmeraldBallSprite,
   getPokemonStaticSprite,
 } from "@/lib/pokeapi";
 
@@ -109,11 +109,11 @@ export const ContactLabPage: React.FC = () => {
 
   return (
     <div className="container mx-auto max-w-5xl px-4 sm:px-6 py-6 sm:py-10 space-y-8">
-      {/* Lab Header */}
-      <div className="rounded-2xl border-2 border-rose-500/60 bg-gradient-to-r from-rose-950/85 via-zinc-900 to-slate-900 p-5 sm:p-6 shadow-2xl">
+      {/* GBA Professor's Lab Dialogue Header */}
+      <div className="gba-dialogue-box rounded-xl p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="h-16 w-16 rounded-2xl border-2 border-rose-400/50 bg-rose-950/70 flex items-center justify-center shrink-0 overflow-hidden">
+            <div className="h-16 w-16 rounded-lg border-2 border-[#60a890] bg-[#e0f4ec] flex items-center justify-center shrink-0 overflow-hidden">
               <img
                 src={getTrainerSprite("oak")}
                 onError={(e) => {
@@ -125,21 +125,23 @@ export const ContactLabPage: React.FC = () => {
               />
             </div>
             <div>
-              <div className="inline-flex items-center gap-2 rounded-md bg-rose-500/20 border border-rose-400/40 px-2 py-0.5 font-pixel text-[9px] text-rose-300 mb-1.5">
-                STARTER LAB • HOUSE 03
+              <div className="inline-flex items-center gap-2 rounded bg-[#c83848] px-2 py-0.5 font-pixel text-[8px] text-white mb-1.5" style={{ textShadow: "none" }}>
+                POKéMON LAB • HOUSE 03
               </div>
-              <h1 className="font-pixel text-base sm:text-xl text-white">
-                CONTACT ME — CHOOSE YOUR STARTER!
+              <h1 className="font-pixel text-sm sm:text-base text-[#203038]">
+                CONTACT ME — CHOOSE A POKé BALL!
               </h1>
-              <p className="font-mono text-xs sm:text-sm text-rose-100/80 mt-1">
-                "There are 3 Poké Balls on the table. Pick one to reach Hudzaifah!"
+              <p className="font-pixel text-[9px] sm:text-[10px] leading-5 text-[#404850] mt-1.5">
+                "Here are 3 POKé BALLS! Open one to choose how to reach HUD!"
+                <span className="inline-block ml-1.5 text-[#e04038] animate-bounce">▼</span>
               </p>
             </div>
           </div>
 
           <Link
             to="/"
-            className="inline-flex items-center gap-2 self-start sm:self-center rounded-xl border-2 border-zinc-600 bg-zinc-900 hover:bg-zinc-800 hover:border-rose-400 px-3.5 py-2 font-pixel text-[10px] text-zinc-100 transition-colors"
+            className="inline-flex items-center gap-1.5 self-start sm:self-center rounded-lg border-2 border-[#304858] bg-[#308860] hover:bg-[#38a070] px-3.5 py-2 font-pixel text-[9px] text-white transition-colors"
+            style={{ textShadow: "none" }}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>TOWN</span>
@@ -177,17 +179,17 @@ export const ContactLabPage: React.FC = () => {
                     {starter.ballLabel}
                   </span>
 
-                  {/* Show Starter Pokémon when picked, otherwise bouncing Pokéball */}
+                  {/* Show authentic GBA Pokémon Emerald sprite when opened via Poké Ball */}
                   <div className="h-24 w-24 flex items-center justify-center">
                     {isPicked ? (
                       <img
-                        src={getPokemonAnimatedSprite(starter.pokemonId)}
+                        src={getEmeraldBallSprite(starter.pokemonId)}
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).src =
                             getPokemonStaticSprite(starter.pokemonId);
                         }}
                         alt={starter.pokemonName}
-                        className="h-20 w-20 pixelated object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]"
+                        className="h-24 w-24 pixelated object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]"
                       />
                     ) : (
                       <img

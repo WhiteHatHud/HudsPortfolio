@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   COMPANION_POKEMON,
   getItemSprite,
-  getPokemonAnimatedSprite,
+  getOverworldPokemonIcon,
   getPokemonStaticSprite,
 } from "@/lib/pokeapi";
 import { PixelTrainer, Direction } from "./PixelTrainer";
@@ -12,13 +12,13 @@ import {
   CozyHomeHouseArt,
   StarterLabHouseArt,
 } from "./PixelHouses";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CornerDownLeft } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 
 const MAP_W = 960;
 const MAP_H = 520;
-const PLAYER_W = 48;
-const PLAYER_H = 48;
-const MOVE_SPEED = 210; // logical px per second
+const PLAYER_W = 28;
+const PLAYER_H = 44;
+const MOVE_SPEED = 195;
 
 interface HouseDef {
   id: "projects" | "hobbies" | "contact";
@@ -29,9 +29,8 @@ interface HouseDef {
   y: number;
   w: number;
   h: number;
-  doorX: number; // center of doormat
+  doorX: number;
   doorY: number;
-  badgeColor: string;
   mascotId: number;
   mascotName: string;
   mascotOffsetX: number;
@@ -43,7 +42,7 @@ const HOUSES: HouseDef[] = [
   {
     id: "projects",
     label: "HACKATHON & PROJECTS",
-    subtitle: "POKÉ MART • ITEM SHOP",
+    subtitle: "POKé MART",
     route: "/projects",
     x: 72,
     y: 112,
@@ -51,18 +50,17 @@ const HOUSES: HouseDef[] = [
     h: 178,
     doorX: 184,
     doorY: 292,
-    badgeColor: "bg-sky-500 border-sky-200 text-slate-950",
     mascotId: 479, // Rotom
     mascotName: "Rotom",
-    mascotOffsetX: -36,
-    mascotOffsetY: 120,
+    mascotOffsetX: -32,
+    mascotOffsetY: 132,
     dialogue:
-      "POKÉ MART — Hackathon & Projects! Browse AI apps & agents like a classic Item Shop. Press ENTER or click to enter!",
+      "POKé MART — HACKATHON & PROJECTS! Browse HUD's builds like an Item Shop. Press ENTER or click to go inside!",
   },
   {
     id: "hobbies",
     label: "HOBBIES & FOOD",
-    subtitle: "WFHUBBY HOME",
+    subtitle: "HUD'S HOUSE",
     route: "/hobbies",
     x: 368,
     y: 112,
@@ -70,18 +68,17 @@ const HOUSES: HouseDef[] = [
     h: 178,
     doorX: 480,
     doorY: 292,
-    badgeColor: "bg-amber-400 border-amber-100 text-slate-950",
     mascotId: 143, // Snorlax
     mascotName: "Snorlax",
     mascotOffsetX: 214,
-    mascotOffsetY: 114,
+    mascotOffsetY: 126,
     dialogue:
-      "WFHUBBY HOUSE — Hobbies & Food! Step inside for home-cooked recipes, gym logs & Islamic education. Press ENTER or click!",
+      "HUD'S HOUSE — HOBBIES & FOOD! Step inside for home-cooked recipes, gym logs & study notes. Press ENTER or click!",
   },
   {
     id: "contact",
     label: "CONTACT ME",
-    subtitle: "STARTER POKÉBALL LAB",
+    subtitle: "POKéMON LAB",
     route: "/contact",
     x: 664,
     y: 112,
@@ -89,43 +86,45 @@ const HOUSES: HouseDef[] = [
     h: 178,
     doorX: 776,
     doorY: 292,
-    badgeColor: "bg-rose-500 border-rose-200 text-white",
     mascotId: 133, // Eevee
     mascotName: "Eevee",
     mascotOffsetX: 214,
-    mascotOffsetY: 126,
+    mascotOffsetY: 132,
     dialogue:
-      "PROFESSOR'S LAB — Contact Me! Pick one of the 3 Starter Pokéballs to connect on GitHub, LinkedIn, or Email!",
+      "POKéMON LAB — CONTACT ME! Pick one of the 3 Starter POKé BALLS on the table to reach HUD!",
   },
 ];
 
-// Decorative pine trees around edges
+// Littleroot Town perimeter Hoenn pine trees
 const TREES = [
-  { x: 14, y: 24 },
-  { x: 14, y: 120 },
-  { x: 14, y: 240 },
-  { x: 14, y: 360 },
-  { x: 14, y: 448 },
-  { x: 912, y: 24 },
-  { x: 912, y: 120 },
-  { x: 912, y: 240 },
-  { x: 912, y: 360 },
-  { x: 912, y: 448 },
-  { x: 120, y: 18 },
-  { x: 315, y: 18 },
-  { x: 610, y: 18 },
-  { x: 820, y: 18 },
+  { x: 10, y: 18 },
+  { x: 10, y: 104 },
+  { x: 10, y: 196 },
+  { x: 10, y: 290 },
+  { x: 10, y: 384 },
+  { x: 10, y: 454 },
+  { x: 912, y: 18 },
+  { x: 912, y: 104 },
+  { x: 912, y: 196 },
+  { x: 912, y: 290 },
+  { x: 912, y: 384 },
+  { x: 912, y: 454 },
+  { x: 112, y: 12 },
+  { x: 314, y: 12 },
+  { x: 610, y: 12 },
+  { x: 818, y: 12 },
 ];
 
+// Classic Littleroot pixel flower patches
 const FLOWERS = [
-  { x: 105, y: 420, color: "#f43f5e" },
-  { x: 130, y: 440, color: "#facc15" },
-  { x: 280, y: 432, color: "#38bdf8" },
-  { x: 315, y: 340, color: "#facc15" },
-  { x: 635, y: 342, color: "#f43f5e" },
-  { x: 675, y: 435, color: "#facc15" },
-  { x: 825, y: 425, color: "#f43f5e" },
-  { x: 850, y: 445, color: "#38bdf8" },
+  { x: 100, y: 416, color: "#f85858" },
+  { x: 122, y: 432, color: "#f8d830" },
+  { x: 280, y: 422, color: "#f8f8f8" },
+  { x: 318, y: 336, color: "#f8d830" },
+  { x: 632, y: 336, color: "#f85858" },
+  { x: 676, y: 426, color: "#f8d830" },
+  { x: 822, y: 416, color: "#f85858" },
+  { x: 846, y: 434, color: "#f8f8f8" },
 ];
 
 function rectsOverlap(
@@ -141,28 +140,42 @@ function rectsOverlap(
   return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
 }
 
-const PixelTree: React.FC = () => (
+const EmeraldTree: React.FC = () => (
   <svg
     viewBox="0 0 24 32"
     shapeRendering="crispEdges"
-    className="w-full h-full pixelated drop-shadow-[0_4px_3px_rgba(0,0,0,0.4)]"
+    className="w-full h-full pixelated"
   >
-    <rect x="8" y="24" width="8" height="7" fill="#78350f" />
-    <rect x="10" y="24" width="2" height="7" fill="#92400e" />
-    <rect x="2" y="14" width="20" height="12" fill="#14532d" />
-    <rect x="4" y="8" width="16" height="10" fill="#166534" />
-    <rect x="6" y="3" width="12" height="8" fill="#15803d" />
-    <rect x="8" y="1" width="8" height="4" fill="#22c55e" />
-    <rect x="6" y="10" width="4" height="2" fill="#22c55e" />
-    <rect x="14" y="16" width="4" height="2" fill="#22c55e" />
+    {/* Ground shadow */}
+    <rect x="4" y="28" width="16" height="3" fill="rgba(0,0,0,0.22)" />
+    {/* Trunk */}
+    <rect x="8" y="23" width="8" height="7" fill="#583818" />
+    <rect x="10" y="23" width="4" height="7" fill="#785028" />
+    {/* Classic Hoenn Layered Pine Canopy */}
+    <rect x="2" y="15" width="20" height="10" fill="#185028" />
+    <rect x="3" y="14" width="18" height="8" fill="#287038" />
+    <rect x="4" y="8" width="16" height="9" fill="#308840" />
+    <rect x="6" y="3" width="12" height="7" fill="#40a048" />
+    <rect x="8" y="1" width="8" height="4" fill="#60b858" />
+    {/* Pixel leaf highlights */}
+    <rect x="6" y="10" width="3" height="2" fill="#60b858" />
+    <rect x="14" y="15" width="3" height="2" fill="#40a048" />
+  </svg>
+);
+
+const PixelFlower: React.FC<{ color: string }> = ({ color }) => (
+  <svg viewBox="0 0 8 8" shapeRendering="crispEdges" className="w-full h-full pixelated">
+    <rect x="3" y="5" width="2" height="3" fill="#287830" />
+    <rect x="2" y="2" width="4" height="4" fill={color} />
+    <rect x="3" y="3" width="2" height="2" fill="#f8f8b0" />
   </svg>
 );
 
 export const PixelTown: React.FC = () => {
   const navigate = useNavigate();
 
-  const [playerPos, setPlayerPos] = useState({ x: 462, y: 378 });
-  const [followerPos, setFollowerPos] = useState({ x: 416, y: 382 });
+  const [playerPos, setPlayerPos] = useState({ x: 466, y: 368 });
+  const [followerPos, setFollowerPos] = useState({ x: 422, y: 382 });
   const [direction, setDirection] = useState<Direction>("up");
   const [step, setStep] = useState<number>(0);
   const [nearHouse, setNearHouse] = useState<HouseDef | null>(null);
@@ -171,8 +184,8 @@ export const PixelTown: React.FC = () => {
   const [enteringHouse, setEnteringHouse] = useState<HouseDef | null>(null);
 
   const keysRef = useRef<Set<string>>(new Set());
-  const posRef = useRef({ x: 462, y: 378 });
-  const followerRef = useRef({ x: 416, y: 382 });
+  const posRef = useRef({ x: 466, y: 368 });
+  const followerRef = useRef({ x: 422, y: 382 });
   const dirRef = useRef<Direction>("up");
   const walkAccumRef = useRef(0);
   const enteringRef = useRef(false);
@@ -186,7 +199,7 @@ export const PixelTown: React.FC = () => {
       setEnteringHouse(house);
       setTimeout(() => {
         navigate(house.route);
-      }, 280);
+      }, 260);
     },
     [navigate]
   );
@@ -194,7 +207,6 @@ export const PixelTown: React.FC = () => {
   // Keyboard listeners
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      // Don't hijack typing inside inputs or command menu
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
 
@@ -234,7 +246,7 @@ export const PixelTown: React.FC = () => {
     };
   }, [nearHouse, enterHouse]);
 
-  // 60fps movement & collision loop
+  // 60fps GBA movement & collision loop
   useEffect(() => {
     let rafId = 0;
     let lastTime = performance.now();
@@ -257,7 +269,6 @@ export const PixelTown: React.FC = () => {
           vx = (vx / len) * MOVE_SPEED * dt;
           vy = (vy / len) * MOVE_SPEED * dt;
 
-          // Determine facing direction
           let nextDir: Direction = dirRef.current;
           if (Math.abs(vx) > Math.abs(vy)) {
             nextDir = vx < 0 ? "left" : "right";
@@ -269,12 +280,10 @@ export const PixelTown: React.FC = () => {
             setDirection(nextDir);
           }
 
-          // Check X movement with AABB collision against house bodies
           const cur = posRef.current;
-          let nextX = Math.max(54, Math.min(MAP_W - 54 - PLAYER_W, cur.x + vx));
-          let nextY = Math.max(76, Math.min(MAP_H - 54 - PLAYER_H, cur.y + vy));
+          let nextX = Math.max(52, Math.min(MAP_W - 52 - PLAYER_W, cur.x + vx));
+          let nextY = Math.max(76, Math.min(MAP_H - 64 - PLAYER_H, cur.y + vy));
 
-          // Solid colliders for the 3 houses (excluding the doormat area at bottom)
           const colliders = HOUSES.map((h) => ({
             x: h.x + 18,
             y: h.y + 42,
@@ -295,46 +304,43 @@ export const PixelTown: React.FC = () => {
           posRef.current = { x: nextX, y: nextY };
           setPlayerPos({ x: nextX, y: nextY });
 
-          // Smooth companion Pokémon follow
+          // Smooth 8-bit icon partner following behind
           const targetFX =
             nextDir === "left"
-              ? nextX + 42
+              ? nextX + 34
               : nextDir === "right"
-              ? nextX - 42
-              : nextX - 38;
+              ? nextX - 38
+              : nextX - 34;
           const targetFY =
             nextDir === "up"
-              ? nextY + 34
+              ? nextY + 30
               : nextDir === "down"
-              ? nextY - 26
-              : nextY + 4;
+              ? nextY - 22
+              : nextY + 12;
           const f = followerRef.current;
           followerRef.current = {
-            x: f.x + (targetFX - f.x) * Math.min(1, dt * 6.5),
-            y: f.y + (targetFY - f.y) * Math.min(1, dt * 6.5),
+            x: f.x + (targetFX - f.x) * Math.min(1, dt * 7),
+            y: f.y + (targetFY - f.y) * Math.min(1, dt * 7),
           };
           setFollowerPos({ ...followerRef.current });
 
-          // Walk animation step
           walkAccumRef.current += dt;
           if (walkAccumRef.current > 0.14) {
             walkAccumRef.current = 0;
             setStep((prev) => (prev === 1 ? 2 : 1));
           }
 
-          // Check proximity to doors
           const px = nextX + PLAYER_W / 2;
           const py = nextY + PLAYER_H / 2;
           const closest =
-            HOUSES.find((h) => Math.hypot(px - h.doorX, py - h.doorY) < 56) || null;
+            HOUSES.find((h) => Math.hypot(px - h.doorX, py - h.doorY) < 58) || null;
           setNearHouse(closest);
 
-          // Auto-enter if trainer walks right into the open doorway while pressing up
           if (
             closest &&
             vy < 0 &&
-            Math.abs(px - closest.doorX) < 26 &&
-            py < closest.doorY + 6
+            Math.abs(px - closest.doorX) < 28 &&
+            py < closest.doorY + 10
           ) {
             enterHouse(closest);
           }
@@ -353,7 +359,6 @@ export const PixelTown: React.FC = () => {
     return () => cancelAnimationFrame(rafId);
   }, [enterHouse]);
 
-  // Helpers for on-screen D-pad buttons
   const holdKey = (key: string) => () => keysRef.current.add(key);
   const releaseKey = (key: string) => () => keysRef.current.delete(key);
 
@@ -362,12 +367,12 @@ export const PixelTown: React.FC = () => {
     ? `Entering ${enteringHouse.label}...`
     : activeHouse
     ? activeHouse.dialogue
-    : "Welcome to WFHUBBY TOWN! Use Arrow Keys / WASD to walk your trainer, or click any of the 3 houses to step inside!";
+    : "Welcome to LITTLEROOT — HUDSPORTFOLIO! Use Arrow Keys / WASD to walk, or click any of the 3 houses!";
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 select-none">
-      {/* Top Retro HUD Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-zinc-700/90 bg-zinc-900/90 px-4 py-2.5 shadow-xl">
+    <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 select-none">
+      {/* GBA Top Location Banner & 8-bit Partner Switcher */}
+      <div className="gba-window rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <img
             src={getItemSprite("town-map")}
@@ -375,125 +380,130 @@ export const PixelTown: React.FC = () => {
             className="h-7 w-7 pixelated"
           />
           <div>
-            <h1 className="font-pixel text-xs sm:text-sm text-emerald-400 tracking-wide">
-              WFHUBBY TOWN
+            <h1 className="font-pixel text-[11px] sm:text-xs text-[#285040]">
+              LITTLEROOT TOWN • HUDSPORTFOLIO
             </h1>
-            <p className="font-mono text-[11px] text-zinc-400">
-              Hudzaifah Bin M. Taufiq • AI Engineer & Builder
+            <p className="font-mono text-[11px] text-[#505860]">
+              Hudzaifah Bin M. Taufiq — AI & Software Engineer
             </p>
           </div>
         </div>
 
-        {/* Companion Switcher */}
-        <div className="flex items-center gap-2">
-          <span className="hidden sm:inline font-mono text-[11px] text-zinc-400">
-            Partner:
+        {/* 8-Bit Icon Partner Switcher */}
+        <div className="flex items-center gap-1.5">
+          <span className="hidden sm:inline font-pixel text-[8px] text-[#485868] mr-1">
+            PARTNER:
           </span>
-          <div className="flex items-center gap-1 rounded-xl border border-zinc-700 bg-zinc-950/80 p-1">
-            {COMPANION_POKEMON.map((poke, idx) => (
-              <button
-                key={poke.id}
-                onClick={() => setCompanionIdx(idx)}
-                title={`Walk with ${poke.name}`}
-                className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-mono transition-all ${
-                  idx === companionIdx
-                    ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/60"
-                    : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
-                }`}
-              >
-                <img
-                  src={getPokemonStaticSprite(poke.id)}
-                  alt={poke.name}
-                  className="h-6 w-6 pixelated object-contain"
-                />
-                <span className="hidden md:inline">{poke.name}</span>
-              </button>
-            ))}
-          </div>
+          {COMPANION_POKEMON.map((poke, idx) => (
+            <button
+              key={poke.id}
+              onClick={() => setCompanionIdx(idx)}
+              title={`Walk with ${poke.name}`}
+              className={`flex items-center gap-1 rounded-md px-2 py-1 border-2 transition-all ${
+                idx === companionIdx
+                  ? "bg-[#d0f0e0] border-[#308060] text-[#183828]"
+                  : "bg-white border-[#c0c8d0] text-[#505860] hover:border-[#60a890]"
+              }`}
+            >
+              <img
+                src={getOverworldPokemonIcon(poke.id)}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src =
+                    getPokemonStaticSprite(poke.id);
+                }}
+                alt={poke.name}
+                className="h-5 w-7 pixelated object-contain"
+              />
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Main Playable Pixel World Viewport */}
-      <div className="relative w-full aspect-[960/520] rounded-2xl border-4 border-zinc-700 bg-[#52a648] overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.65)]">
-        {/* Retro Grass Tile Pattern */}
+      {/* Main Pokémon Emerald Littleroot Town Viewport */}
+      <div className="relative w-full aspect-[960/520] rounded-xl border-4 border-[#304858] bg-[#68b858] overflow-hidden shadow-[0_14px_40px_rgba(0,0,0,0.6)]">
+        {/* Authentic Emerald Hoenn Grass Tilemap */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            backgroundColor: "#58b04c",
+            backgroundColor: "#68b858",
             backgroundImage: `
-              radial-gradient(circle at 20% 30%, rgba(134, 239, 172, 0.25) 2px, transparent 2px),
-              radial-gradient(circle at 75% 65%, rgba(22, 101, 52, 0.22) 2px, transparent 2px),
-              linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px),
-              linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px)
+              radial-gradient(circle at 25% 25%, #58a848 2px, transparent 2px),
+              radial-gradient(circle at 75% 75%, #78c860 2px, transparent 2px),
+              linear-gradient(90deg, rgba(40, 100, 40, 0.06) 1px, transparent 1px),
+              linear-gradient(rgba(40, 100, 40, 0.06) 1px, transparent 1px)
             `,
-            backgroundSize: "48px 48px, 64px 64px, 32px 32px, 32px 32px",
+            backgroundSize: "32px 32px, 32px 32px, 16px 16px, 16px 16px",
           }}
         />
 
-        {/* Cobblestone Paths connecting Plaza to all 3 House Doors */}
+        {/* Littleroot Sandy Dirt Road (Main Horizontal Path) */}
         <div
-          className="absolute pointer-events-none rounded-sm border-y-2 border-[#b59461]"
+          className="absolute pointer-events-none border-y-[3px] border-[#c0a868]"
           style={{
-            left: `${(164 / MAP_W) * 100}%`,
+            left: `${(160 / MAP_W) * 100}%`,
             top: `${(350 / MAP_H) * 100}%`,
-            width: `${(632 / MAP_W) * 100}%`,
+            width: `${(640 / MAP_W) * 100}%`,
             height: `${(52 / MAP_H) * 100}%`,
-            backgroundColor: "#e6cfa3",
+            backgroundColor: "#e8d8a0",
             backgroundImage:
-              "repeating-linear-gradient(90deg, rgba(161,126,74,0.18) 0 2px, transparent 2px 24px)",
+              "radial-gradient(circle at 20% 40%, #d8c488 1.5px, transparent 1.5px), radial-gradient(circle at 80% 70%, #f0e4b8 1.5px, transparent 1.5px)",
+            backgroundSize: "24px 24px",
           }}
         />
-        {/* Vertical walkways up to each door */}
+
+        {/* Vertical dirt walkways leading up to each house door */}
         {HOUSES.map((h) => (
           <div
             key={`path-${h.id}`}
-            className="absolute pointer-events-none border-x-2 border-[#b59461]"
+            className="absolute pointer-events-none border-x-[3px] border-[#c0a868]"
             style={{
               left: `${((h.doorX - 24) / MAP_W) * 100}%`,
               top: `${((h.doorY - 8) / MAP_H) * 100}%`,
               width: `${(48 / MAP_W) * 100}%`,
               height: `${(70 / MAP_H) * 100}%`,
-              backgroundColor: "#e6cfa3",
-              backgroundImage:
-                "repeating-linear-gradient(0deg, rgba(161,126,74,0.18) 0 2px, transparent 2px 18px)",
+              backgroundColor: "#e8d8a0",
             }}
           />
         ))}
 
-        {/* Central Town Square Plaza */}
+        {/* Littleroot White Wooden Picket Fences (Bottom Border) */}
         <div
-          className="absolute pointer-events-none rounded-xl border-2 border-[#b59461] flex items-center justify-center"
+          className="absolute pointer-events-none flex items-end justify-between"
           style={{
-            left: `${(420 / MAP_W) * 100}%`,
-            top: `${(340 / MAP_H) * 100}%`,
-            width: `${(120 / MAP_W) * 100}%`,
-            height: `${(76 / MAP_H) * 100}%`,
-            backgroundColor: "#eddcb7",
+            left: `${(84 / MAP_W) * 100}%`,
+            bottom: `${(16 / MAP_H) * 100}%`,
+            width: `${(792 / MAP_W) * 100}%`,
+            height: `${(20 / MAP_H) * 100}%`,
           }}
         >
-          <div className="h-8 w-8 rounded-full border-2 border-[#c7a977] opacity-40" />
+          <div
+            className="w-full h-full pixelated"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(90deg, #f8f8f0 0px, #f8f8f0 8px, #586068 8px, #586068 10px, transparent 10px, transparent 16px)",
+              borderTop: "3px solid #d8d8d0",
+              borderBottom: "3px solid #98a0a8",
+            }}
+          />
         </div>
 
-        {/* Wildflowers */}
+        {/* Classic Littleroot Wildflowers */}
         {FLOWERS.map((fl, i) => (
           <div
             key={i}
-            className="absolute pointer-events-none animate-pulse"
+            className="absolute pointer-events-none animate-gba-bob"
             style={{
               left: `${(fl.x / MAP_W) * 100}%`,
               top: `${(fl.y / MAP_H) * 100}%`,
-              width: `${(12 / MAP_W) * 100}%`,
-              height: `${(12 / MAP_H) * 100}%`,
+              width: `${(16 / MAP_W) * 100}%`,
+              height: `${(16 / MAP_H) * 100}%`,
             }}
           >
-            <div
-              className="w-full h-full rounded-sm shadow-sm"
-              style={{ backgroundColor: fl.color }}
-            />
+            <PixelFlower color={fl.color} />
           </div>
         ))}
 
-        {/* Perimeter Pine Trees */}
+        {/* Perimeter Hoenn Pine Trees */}
         {TREES.map((t, i) => (
           <div
             key={`tree-${i}`}
@@ -501,15 +511,15 @@ export const PixelTown: React.FC = () => {
             style={{
               left: `${(t.x / MAP_W) * 100}%`,
               top: `${(t.y / MAP_H) * 100}%`,
-              width: `${(36 / MAP_W) * 100}%`,
-              height: `${(48 / MAP_H) * 100}%`,
+              width: `${(38 / MAP_W) * 100}%`,
+              height: `${(50 / MAP_H) * 100}%`,
             }}
           >
-            <PixelTree />
+            <EmeraldTree />
           </div>
         ))}
 
-        {/* The 3 Interactive Houses with Bold Top Roof Labels */}
+        {/* The 3 Littleroot Buildings with GBA Wooden Town Signboards */}
         {HOUSES.map((house) => {
           const isHighlighted =
             nearHouse?.id === house.id || hoveredHouse?.id === house.id;
@@ -534,21 +544,18 @@ export const PixelTown: React.FC = () => {
                 zIndex: 10,
               }}
             >
-              {/* Clearly Labelled Sign Banner right on top of the House */}
-              <div className="absolute -top-9 sm:-top-11 left-1/2 -translate-x-1/2 w-max max-w-[130%] z-20 flex flex-col items-center pointer-events-none">
+              {/* Classic GBA Wooden Town Signboard right on top of each house */}
+              <div className="absolute -top-9 sm:-top-11 left-1/2 -translate-x-1/2 w-max max-w-[135%] z-20 flex flex-col items-center pointer-events-none">
                 <div
-                  className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border-2 font-pixel text-[8px] sm:text-[10px] tracking-tight shadow-[0_4px_0_rgba(0,0,0,0.45)] transition-transform ${
-                    house.badgeColor
-                  } ${isHighlighted ? "-translate-y-1 scale-105" : ""}`}
+                  className={`gba-sign px-2.5 sm:px-3 py-1 rounded-sm font-pixel text-[8px] sm:text-[9px] tracking-tight transition-transform ${
+                    isHighlighted ? "-translate-y-1 scale-105" : ""
+                  }`}
                 >
                   {house.label}
                 </div>
-                <span className="mt-0.5 rounded bg-zinc-950/85 px-1.5 py-0.5 font-mono text-[8px] sm:text-[9px] text-zinc-200 tracking-wider">
-                  {house.subtitle}
-                </span>
               </div>
 
-              {/* House Pixel Art */}
+              {/* Gen 3 House Pixel Art */}
               {house.id === "projects" && (
                 <ItemShopHouseArt highlighted={isHighlighted} />
               )}
@@ -559,62 +566,64 @@ export const PixelTown: React.FC = () => {
                 <StarterLabHouseArt highlighted={isHighlighted} />
               )}
 
-              {/* Door Prompt Pill when trainer stands near */}
+              {/* GBA Prompt Arrow when standing at door */}
               {isHighlighted && (
-                <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap rounded-full border border-white/80 bg-zinc-950/90 px-2.5 py-0.5 font-pixel text-[8px] text-emerald-300 shadow-lg animate-bounce">
-                  ENTER ▶
+                <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 z-30 whitespace-nowrap gba-window rounded-sm px-2 py-0.5 font-pixel text-[8px] text-[#303030] animate-bounce">
+                  ▶ ENTER
                 </div>
               )}
 
-              {/* PokeAPI Mascot Pokémon hanging out beside each house */}
+              {/* 8-Bit Overworld Icon Mascot Pokémon outside each house */}
               <div
-                className="absolute pointer-events-none"
+                className="absolute pointer-events-none animate-gba-bob flex items-end justify-center"
                 style={{
                   left: `${(house.mascotOffsetX / house.w) * 100}%`,
                   top: `${(house.mascotOffsetY / house.h) * 100}%`,
-                  width: "52px",
-                  height: "52px",
+                  width: "40px",
+                  height: "32px",
                 }}
                 title={house.mascotName}
               >
+                <div className="absolute bottom-0.5 w-6 h-1.5 rounded-full bg-black/30" />
                 <img
-                  src={getPokemonAnimatedSprite(house.mascotId)}
+                  src={getOverworldPokemonIcon(house.mascotId)}
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).src =
                       getPokemonStaticSprite(house.mascotId);
                   }}
                   alt={house.mascotName}
-                  className="w-full h-full object-contain pixelated drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)]"
+                  className="w-full h-full object-contain pixelated"
                 />
               </div>
             </div>
           );
         })}
 
-        {/* Follower Partner Pokémon (from PokeAPI) */}
+        {/* 8-Bit Overworld Partner Pokémon following Trainer */}
         <div
-          className="absolute pointer-events-none transition-transform"
+          className="absolute pointer-events-none flex items-end justify-center animate-gba-bob"
           style={{
             left: `${(followerPos.x / MAP_W) * 100}%`,
             top: `${(followerPos.y / MAP_H) * 100}%`,
-            width: `${(44 / MAP_W) * 100}%`,
-            height: `${(44 / MAP_H) * 100}%`,
+            width: `${(40 / MAP_W) * 100}%`,
+            height: `${(32 / MAP_H) * 100}%`,
             zIndex: 18,
           }}
         >
+          <div className="absolute bottom-0.5 w-6 h-1.5 rounded-full bg-black/30" />
           <img
-            src={getPokemonAnimatedSprite(companion.id)}
+            src={getOverworldPokemonIcon(companion.id)}
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = getPokemonStaticSprite(
                 companion.id
               );
             }}
             alt={companion.name}
-            className="w-full h-full object-contain pixelated drop-shadow-[0_3px_2px_rgba(0,0,0,0.45)]"
+            className="w-full h-full object-contain pixelated"
           />
         </div>
 
-        {/* Playable Ash Trainer */}
+        {/* Authentic Pokémon Emerald GBA Overworld Trainer */}
         <div
           className="absolute pointer-events-none flex items-end justify-center"
           style={{
@@ -625,72 +634,73 @@ export const PixelTown: React.FC = () => {
             zIndex: 20,
           }}
         >
-          <PixelTrainer direction={direction} step={step} size={56} />
+          <PixelTrainer direction={direction} step={step} size={44} />
         </div>
 
-        {/* Screen transition flash when entering a house */}
+        {/* Classic GBA Black Door Transition */}
         {enteringHouse && (
-          <div className="absolute inset-0 z-50 bg-zinc-950/90 flex flex-col items-center justify-center gap-3 animate-in fade-in duration-200">
+          <div className="absolute inset-0 z-50 bg-[#101820]/95 flex flex-col items-center justify-center gap-3 animate-in fade-in duration-150">
             <img
               src={getItemSprite("poke-ball")}
               alt="Loading"
-              className="h-10 w-10 pixelated animate-spin"
+              className="h-9 w-9 pixelated animate-spin"
             />
-            <p className="font-pixel text-xs sm:text-sm text-emerald-400">
+            <p className="font-pixel text-[10px] sm:text-xs text-[#f8f8f0]">
               ENTERING {enteringHouse.label}...
             </p>
           </div>
         )}
       </div>
 
-      {/* Classic Pokémon Bottom Dialogue Box + Mobile D-Pad */}
+      {/* Authentic GBA Pokémon Emerald Bottom Dialogue Box + GBA D-Pad */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* RPG Dialogue Box */}
-        <div className="lg:col-span-8 rpg-box rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+        {/* GBA Emerald White Dialogue Box */}
+        <div className="lg:col-span-8 gba-dialogue-box rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3">
           <div className="flex items-start gap-3">
-            <img
-              src={getPokemonStaticSprite(companion.id)}
-              alt={companion.name}
-              className="h-11 w-11 pixelated shrink-0 rounded-xl bg-zinc-900/90 border border-zinc-700 p-1"
-            />
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <span className="font-pixel text-[10px] text-emerald-400">
-                  {activeHouse ? activeHouse.subtitle : "TOWN GUIDE"}
+            <div className="h-11 w-11 rounded-md border-2 border-[#60a890] bg-[#e8f4ee] flex items-center justify-center shrink-0">
+              <img
+                src={getOverworldPokemonIcon(companion.id)}
+                alt={companion.name}
+                className="h-8 w-10 pixelated object-contain"
+              />
+            </div>
+            <div className="space-y-1.5 flex-1">
+              <div className="flex items-center justify-between">
+                <span className="font-pixel text-[9px] text-[#286850]">
+                  {activeHouse ? activeHouse.subtitle : "LITTLEROOT SIGN"}
                 </span>
-                <span className="text-[10px] font-mono text-zinc-500">
-                  • PokeAPI Sprites
+                <span className="font-mono text-[10px] text-[#687880]">
+                  GBA EMERALD EDITION
                 </span>
               </div>
-              <p className="font-mono text-xs sm:text-sm text-zinc-100 leading-relaxed">
+              <p className="font-pixel text-[10px] sm:text-[11px] leading-6 text-[#303030]">
                 {dialogueText}
-                <span className="inline-block ml-1.5 text-rose-400 animate-bounce">
+                <span className="inline-block ml-1.5 text-[#e04038] animate-bounce">
                   ▼
                 </span>
               </p>
             </div>
           </div>
 
-          {/* Quick-Click House Shortcuts */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-800">
-            <span className="font-mono text-[11px] text-zinc-400 mr-1">
-              Quick Jump:
+          {/* GBA Quick-Jump Menu Strip */}
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t-2 border-[#d8e0d8]">
+            <span className="font-pixel text-[8px] text-[#586870] mr-1">
+              WARP TO:
             </span>
             {HOUSES.map((h) => (
               <button
                 key={h.id}
                 onClick={() => enterHouse(h)}
-                className="rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 hover:border-emerald-400/60 px-2.5 py-1 font-mono text-[11px] text-zinc-200 transition-colors"
+                className="rounded border-2 border-[#485868] bg-white hover:bg-[#d0f0e0] px-2.5 py-1 font-pixel text-[8px] text-[#303030] transition-colors"
               >
-                {h.label}
+                ▶ {h.label}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Interactive Controller / D-Pad for Touch & Click */}
-        <div className="lg:col-span-4 rounded-2xl border-2 border-zinc-700/90 bg-zinc-900/90 p-3.5 flex items-center justify-between gap-4">
-          {/* D-Pad */}
+        {/* Game Boy Advance Styled D-Pad + A Button */}
+        <div className="lg:col-span-4 gba-window rounded-xl p-3.5 flex items-center justify-between gap-4">
           <div className="grid grid-cols-3 gap-1 w-28">
             <div />
             <button
@@ -699,7 +709,7 @@ export const PixelTown: React.FC = () => {
               onMouseLeave={releaseKey("arrowup")}
               onTouchStart={holdKey("arrowup")}
               onTouchEnd={releaseKey("arrowup")}
-              className="h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:bg-emerald-500 active:text-zinc-950 border border-zinc-600 flex items-center justify-center text-zinc-200"
+              className="h-9 rounded bg-[#384048] hover:bg-[#48525c] active:bg-[#308060] text-white border-2 border-[#202428] flex items-center justify-center"
               aria-label="Move Up"
             >
               <ArrowUp className="h-4 w-4" />
@@ -711,13 +721,13 @@ export const PixelTown: React.FC = () => {
               onMouseLeave={releaseKey("arrowleft")}
               onTouchStart={holdKey("arrowleft")}
               onTouchEnd={releaseKey("arrowleft")}
-              className="h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:bg-emerald-500 active:text-zinc-950 border border-zinc-600 flex items-center justify-center text-zinc-200"
+              className="h-9 rounded bg-[#384048] hover:bg-[#48525c] active:bg-[#308060] text-white border-2 border-[#202428] flex items-center justify-center"
               aria-label="Move Left"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
-            <div className="h-9 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-center">
-              <div className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
+            <div className="h-9 rounded bg-[#282e34] border-2 border-[#202428] flex items-center justify-center">
+              <div className="h-2.5 w-2.5 rounded-full bg-[#48525c]" />
             </div>
             <button
               onMouseDown={holdKey("arrowright")}
@@ -725,7 +735,7 @@ export const PixelTown: React.FC = () => {
               onMouseLeave={releaseKey("arrowright")}
               onTouchStart={holdKey("arrowright")}
               onTouchEnd={releaseKey("arrowright")}
-              className="h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:bg-emerald-500 active:text-zinc-950 border border-zinc-600 flex items-center justify-center text-zinc-200"
+              className="h-9 rounded bg-[#384048] hover:bg-[#48525c] active:bg-[#308060] text-white border-2 border-[#202428] flex items-center justify-center"
               aria-label="Move Right"
             >
               <ArrowRight className="h-4 w-4" />
@@ -737,7 +747,7 @@ export const PixelTown: React.FC = () => {
               onMouseLeave={releaseKey("arrowdown")}
               onTouchStart={holdKey("arrowdown")}
               onTouchEnd={releaseKey("arrowdown")}
-              className="h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 active:bg-emerald-500 active:text-zinc-950 border border-zinc-600 flex items-center justify-center text-zinc-200"
+              className="h-9 rounded bg-[#384048] hover:bg-[#48525c] active:bg-[#308060] text-white border-2 border-[#202428] flex items-center justify-center"
               aria-label="Move Down"
             >
               <ArrowDown className="h-4 w-4" />
@@ -745,31 +755,21 @@ export const PixelTown: React.FC = () => {
             <div />
           </div>
 
-          {/* Controls Legend + A Button */}
           <div className="flex-1 flex flex-col items-end justify-between gap-2">
-            <div className="text-right font-mono text-[11px] text-zinc-400 space-y-0.5">
-              <p>
-                <kbd className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-200 border border-zinc-700">
-                  ↑↓←→
-                </kbd>{" "}
-                or{" "}
-                <kbd className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-200 border border-zinc-700">
-                  WASD
-                </kbd>
-              </p>
-              <p className="text-zinc-500">Walk or click a house</p>
+            <div className="text-right font-mono text-[11px] text-[#485868] space-y-0.5">
+              <p className="font-bold text-[#303030]">ARROW KEYS / WASD</p>
+              <p>Walk or click house</p>
             </div>
             <button
               onClick={() => nearHouse && enterHouse(nearHouse)}
               disabled={!nearHouse}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-2 font-pixel text-[10px] border-2 transition-all ${
+              className={`rounded-full px-4 py-2 font-pixel text-[9px] border-2 transition-all ${
                 nearHouse
-                  ? "bg-emerald-500 border-emerald-200 text-zinc-950 shadow-lg shadow-emerald-500/30 hover:bg-emerald-400 cursor-pointer"
-                  : "bg-zinc-800 border-zinc-700 text-zinc-500 cursor-not-allowed"
+                  ? "bg-[#308860] border-[#184830] text-white shadow-md hover:bg-[#38a070] cursor-pointer"
+                  : "bg-[#d0d8d8] border-[#98a8b0] text-[#708088] cursor-not-allowed"
               }`}
             >
-              <CornerDownLeft className="h-3.5 w-3.5" />
-              <span>A: ENTER</span>
+              A: ENTER
             </button>
           </div>
         </div>

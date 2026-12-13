@@ -14,6 +14,22 @@ export function getPokemonAnimatedSprite(id: number): string {
   return `${SPRITES_BASE}/pokemon/versions/generation-v/black-white/animated/${id}.gif`;
 }
 
+/**
+ * Tiny 8-bit / GBA overworld-style pixel icon for Pokémon standing on the town map
+ * so every map sprite matches Littleroot Town's 16x16 pixel grid cleanly.
+ */
+export function getOverworldPokemonIcon(id: number): string {
+  return `${SPRITES_BASE}/pokemon/versions/generation-vii/icons/${id}.png`;
+}
+
+/**
+ * Authentic Game Boy Advance (Pokémon Emerald) full battle sprite —
+ * used when a Pokémon pops out of a Poké Ball in the Starter Lab.
+ */
+export function getEmeraldBallSprite(id: number): string {
+  return `${SPRITES_BASE}/pokemon/versions/generation-iii/emerald/${id}.png`;
+}
+
 export function getPokemonStaticSprite(id: number): string {
   return `${SPRITES_BASE}/pokemon/${id}.png`;
 }

@@ -1,30 +1,21 @@
-# React + TypeScript + Vite
+# HudsPortfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A playable **Game Boy Advance (Pokémon Emerald — Littleroot Town)** inspired personal portfolio for **Hudzaifah Bin M. Taufiq (`@wfhubby`)**.
 
-Currently, two official plugins are available:
+## Live Site
+- GitHub Pages: `https://whitehathud.github.io/HudsPortfolio/` *(automatically redirects from `/NewBlogSite/` once renamed on GitHub)*
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Explore Littleroot Town
+- **Controls**: Move with **Arrow Keys / WASD** (or on-screen GBA D-Pad), or **click any of the 3 houses** directly.
+- **House 1 — Hackathon & Projects (`/projects`)**: Poké Mart Item Shop featuring Hackathon & School projects.
+- **House 2 — Hobbies & Food (`/hobbies`)**: Cozy Littleroot Home with Kitchen (Cooking), Training Room (Gym), and Study (Islamic Education).
+- **House 3 — Contact Me (`/contact`)**: Pokémon Lab with 3 Starter Poké Balls (GitHub, LinkedIn, Email).
 
-## Expanding the ESLint configuration
+## Editing Projects & Screenshots
+- Edit free-text project write-ups in [`PROJECTS_CONTENT.md`](./PROJECTS_CONTENT.md).
+- Drop project screenshots into `public/images/projects/` using the exact filenames listed in `PROJECTS_CONTENT.md`.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-}
-```
-
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+## Tech Stack
+- React 18, TypeScript, Vite, Tailwind CSS
+- Sprites powered by [PokeAPI/sprites](https://github.com/PokeAPI/sprites) (GBA overworld icons + Emerald starter sprites) & Pokémon Emerald overworld tiles
+- Automated deployment via GitHub Actions → GitHub Pages

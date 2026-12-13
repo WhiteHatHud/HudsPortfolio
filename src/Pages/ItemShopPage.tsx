@@ -59,11 +59,11 @@ export const ItemShopPage: React.FC = () => {
 
   return (
     <div className="container mx-auto max-w-6xl px-4 sm:px-6 py-6 sm:py-10 space-y-6">
-      {/* Top Poké Mart Shopkeeper Banner */}
-      <div className="rounded-2xl border-2 border-sky-500/60 bg-gradient-to-r from-sky-950/90 via-slate-900 to-cyan-950/80 p-5 sm:p-6 shadow-2xl">
+      {/* GBA Poké Mart Shopkeeper Dialogue Header */}
+      <div className="gba-dialogue-box rounded-xl p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="h-16 w-16 rounded-2xl border-2 border-sky-400/50 bg-sky-950/80 flex items-center justify-center shrink-0 overflow-hidden">
+            <div className="h-16 w-16 rounded-lg border-2 border-[#3878a8] bg-[#d8f0ff] flex items-center justify-center shrink-0 overflow-hidden">
               <img
                 src={getTrainerSprite("clerk")}
                 onError={(e) => {
@@ -75,25 +75,27 @@ export const ItemShopPage: React.FC = () => {
               />
             </div>
             <div>
-              <div className="inline-flex items-center gap-2 rounded-md bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 font-pixel text-[9px] text-sky-300 mb-1.5">
-                POKÉ MART • HOUSE 01
+              <div className="inline-flex items-center gap-2 rounded bg-[#2878b8] px-2 py-0.5 font-pixel text-[8px] text-white mb-1.5" style={{ textShadow: "none" }}>
+                POKé MART • HOUSE 01
               </div>
-              <h1 className="font-pixel text-base sm:text-xl text-white">
+              <h1 className="font-pixel text-sm sm:text-base text-[#203040]">
                 HACKATHON & PROJECTS SHOP
               </h1>
-              <p className="font-mono text-xs sm:text-sm text-sky-200/80 mt-1">
-                "Welcome! Browse Hudzaifah's live web apps, hackathon builds & autonomous AI agents."
+              <p className="font-pixel text-[9px] sm:text-[10px] leading-5 text-[#404850] mt-1.5">
+                "Welcome! How may I serve you? Browse HUD's Hackathon & School builds!"
+                <span className="inline-block ml-1.5 text-[#e04038] animate-bounce">▼</span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 self-start sm:self-center">
-            <div className="rounded-xl border border-sky-500/40 bg-zinc-950/80 px-3 py-2 font-mono text-xs text-amber-300">
-              STOCK: <span className="font-bold text-white">{allItems.length}</span>
+          <div className="flex items-center gap-2.5 self-start sm:self-center">
+            <div className="rounded-lg border-2 border-[#485868] bg-white px-3 py-1.5 font-pixel text-[9px] text-[#303030]">
+              STOCK: {allItems.length}
             </div>
             <Link
               to="/"
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-zinc-600 bg-zinc-900 hover:bg-zinc-800 hover:border-emerald-400 px-3.5 py-2 font-pixel text-[10px] text-zinc-100 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#304858] bg-[#308860] hover:bg-[#38a070] px-3.5 py-2 font-pixel text-[9px] text-white transition-colors"
+              style={{ textShadow: "none" }}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>TOWN</span>
